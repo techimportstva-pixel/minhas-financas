@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Minhas Finanças">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="robots" content="noindex">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="apple-touch-icon.png">
+<title>Minhas Finanças</title>
+<meta name="claude:search" content="Aplicativo de finanças pessoais para celular, com um cartão colorido para cada banco. Tocar num banco abre os gastos detalhados do mês por pessoa, com parcelas e contas fixas. Também lança gastos e copia a parte de cada familiar para enviar por mensagem.">
+<style>
+:root{--bg:#f1f2f6;--card:#fff;--tx:#14161c;--mut:#6b7080;--line:#e6e8ef;--ac:#2563eb;--bad:#d33}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0a0b0f;--card:#17191f;--tx:#f3f4f7;--mut:#9aa0b0;--line:#282b35;--ac:#4f8cff;--bad:#ff6b6b}}
+:root[data-theme=dark]{--bg:#0a0b0f;--card:#17191f;--tx:#f3f4f7;--mut:#9aa0b0;--line:#282b35;--ac:#4f8cff;--bad:#ff6b6b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,sans-serif;padding-bottom:110px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{max-width:520px;margin:auto;padding:calc(16px + env(safe-area-inset-top)) 16px 16px}
+.mes{display:flex;align-items:center;justify-content:space-between}
+.mes button{width:44px;height:44px;border:0;border-radius:50%;background:var(--card);font-size:24px}
+.mes b{font-size:17px;text-transform:capitalize}
+.hero{margin-top:12px;background:linear-gradient(135deg,#2563eb,#0b1b52);color:#fff;border-radius:28px;padding:22px;box-shadow:0 10px 26px #1d4ed833}
+.hero small{opacity:.8}
+.hero .v{font-size:40px;font-weight:700;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.tres{display:flex;gap:8px;margin-top:14px}
+.tres div{flex:1;background:#ffffff1a;border-radius:14px;padding:9px 6px;text-align:center;font-size:11px;min-width:0}
+.tres b{display:block;font-size:13px;font-variant-numeric:tabular-nums}
+</style>
+<header>
+  <div class="mes"><button id="ant" aria-label="Mês anterior">‹</button><b id="mesNome"></b><button id="prox" aria-label="Próximo mês">›</button></div>
+  <div class="hero"><small>Sua parte no mês</small><div class="v" id="meu">…</div>
+    <div class="tres"><div>Mãe<b id="hMae">…</b></div><div>Pai<b id="hPai">…</b></div><div>Total geral<b id="hTot">…</b></div></div></div>
+</header>
+<style>
+main{max-width:520px;margin:auto;padding:0 16px}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:20px 4px 10px}
+.grade{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.banco{border:0;border-radius:22px;padding:15px;text-align:left;color:#fff;min-height:118px;display:flex;flex-direction:column;justify-content:space-between;min-width:0;box-shadow:0 6px 16px #0000001f;transition:transform .12s}
+.banco:active{transform:scale(.97)}
+.banco b{font-size:16px}
+.banco em{font-style:normal;font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
+.banco small{opacity:.85;font-size:11px}
+.lista{background:var(--card);border-radius:20px;overflow:hidden}
+.it{display:flex;align-items:center;gap:12px;padding:13px 14px;border:0;border-top:1px solid var(--line);width:100%;background:none;text-align:left}
+.it:first-child{border-top:0}
+.it i{font-style:normal;width:40px;height:40px;border-radius:13px;background:var(--bg);display:grid;place-items:center;flex:none}
+.it span{flex:1;min-width:0}
+.it span small{display:block;color:var(--mut);font-size:12px}
+.it em{font-style:normal;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.vazio{padding:22px;text-align:center;color:var(--mut)}
+.topo{display:flex;align-items:center;gap:10px;margin-top:4px}
+.topo button{border:0;background:var(--card);border-radius:14px;padding:11px 14px;font-weight:600}
+.faixa{border-radius:24px;color:#fff;padding:20px;margin-top:12px}
+.faixa small{opacity:.85}
+.faixa div{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}
+.sub{display:flex;justify-content:space-between;margin:20px 4px 10px;font-size:14px;font-weight:600}
+.pess{background:var(--card);border-radius:22px;padding:18px;margin-bottom:14px}
+.pess .l{display:flex;justify-content:space-between;align-items:baseline}
+.pess .l b{font-size:18px}
+.pess pre{white-space:pre-wrap;font:13px/1.5 system-ui,sans-serif;color:var(--mut);margin:12px 0}
+.pess button{width:100%;padding:13px;border-radius:14px;border:0;background:var(--ac);color:#fff;font-weight:600}
+</style>
+<main>
+  <section id="t-bancos"><h2>Meus bancos · toque para ver os gastos</h2><div class="grade" id="grade"></div></section>
+  <section id="t-banco" hidden>
+    <div class="topo"><button id="voltar">‹ Voltar</button><button id="editarBanco">Editar banco</button></div>
+    <div class="faixa" id="faixa"></div>
+    <div id="detalhe"></div>
+  </section>
+  <section id="t-familia" hidden><h2>Copiar e mandar</h2><div id="familia"></div></section>
+</main>
+<style>
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:center;padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
+nav button{background:none;border:0;color:var(--mut);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:74px}
+nav button b{font-size:20px}
+nav button.on{color:var(--ac)}
+nav .mais{background:var(--ac);color:#fff;border-radius:24px;padding:13px 22px;font-size:15px;font-weight:600;flex-direction:row}
+</style>
+<nav>
+  <button data-t="bancos" class="on"><b>🏦</b>Bancos</button>
+  <button class="mais" id="novo">＋ Gasto</button>
+  <button data-t="familia"><b>👨‍👩‍👦</b>Família</button>
+</nav>
+<style>
+.fundo{position:fixed;inset:0;background:#0009;display:flex;align-items:flex-end;justify-content:center;z-index:5}
+.folha{background:var(--card);width:100%;max-width:520px;border-radius:26px 26px 0 0;padding:20px;max-height:92vh;overflow:auto}
+.folha h3{margin:0 0 12px}
+.folha label{display:block;font-size:12px;color:var(--mut);margin:12px 0 5px}
+.folha input,.folha select,.folha textarea{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg)}
+.folha input[type=checkbox]{width:auto;margin-right:8px}
+.duo{display:flex;gap:10px}.duo>*{flex:1;min-width:0}
+.acoes{display:flex;gap:10px;margin-top:18px}
+.acoes button{flex:1;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--bg);font-weight:600}
+.acoes .ok{background:var(--ac);border-color:var(--ac);color:#fff}
+.acoes .del{color:var(--bad)}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:14px;font-size:14px;z-index:9;width:max-content;max-width:90%}
+</style>
+<div class="fundo" id="fg" hidden><form class="folha" id="formG">
+  <h3 id="tituloG"></h3>
+  <label for="valor">Valor (por mês / por parcela)</label><input id="valor" inputmode="decimal" placeholder="0,00" required>
+  <label for="desc">O que foi</label><input id="desc" placeholder="Gasolina, mercado…" required>
+  <div class="duo"><div><label for="cartao">Banco</label><select id="cartao"></select></div>
+  <div><label for="pessoa">De quem é</label><select id="pessoa"><option>Bruno</option><option>Mãe</option><option>Pai</option><option>Irmão</option></select></div></div>
+  <label for="cat">Categoria</label><select id="cat"></select>
+  <label for="mes">Entra nas contas de</label><input id="mes" type="month" required>
+  <label><input type="checkbox" id="fixa">Conta fixa (repete todo mês)</label>
+  <div class="duo" id="parcBox"><div><label for="pAtual">Parcela nº</label><input id="pAtual" type="number" min="1" value="1"></div>
+  <div><label for="pTotal">de quantas</label><input id="pTotal" type="number" min="1" value="1"></div></div>
+  <div class="acoes"><button type="button" class="del" id="apagarG">Apagar</button><button type="button" data-fechar>Cancelar</button><button class="ok">Salvar</button></div>
+</form></div>
+<div class="fundo" id="fc" hidden><form class="folha" id="formC">
+  <h3>Editar banco</h3>
+  <label for="cVenc">Dia do vencimento</label><input id="cVenc" type="number" min="1" max="31">
+  <div class="acoes"><button type="button" data-fechar>Cancelar</button><button class="ok">Salvar</button></div>
+</form></div>
+<div class="fundo" id="ft" hidden><div class="folha">
+  <h3>Segure no texto para copiar</h3>
+  <textarea id="texto" rows="12" readonly></textarea>
+  <div class="acoes"><button type="button" data-fechar>Fechar</button></div>
+</div></div>
+<div class="fundo" id="fl" hidden><form class="folha" id="formL">
+  <h3>Conectar o app</h3>
+  <label for="lUrl">Link do Google (termina em /exec)</label><input id="lUrl" type="url" required autocapitalize="off" autocorrect="off">
+  <label for="lSenha">Sua senha do app (na primeira vez, você inventa)</label><input id="lSenha" type="password" minlength="6" required>
+  <div class="acoes"><button class="ok">Conectar</button></div>
+</form></div>
+<div id="toast" hidden></div>
+<script>
+const $=i=>document.getElementById(i);
+const CATS={"🍔":"Alimentação","⛽":"Combustível / carro","🛒":"Mercado / compras","🏠":"Casa / contas","📱":"Assinaturas / celular","🎮":"Lazer","💊":"Saúde","📚":"Estudos","💳":"Fatura","📦":"Outros"};
+const MESES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+const PIX="Pix / dinheiro";
+const CORES={"Nubank":"linear-gradient(135deg,#9b2ce8,#5c0699)","Inter":"linear-gradient(135deg,#ff8a1f,#d95b00)","Digio":"linear-gradient(135deg,#1c3f8f,#0a1a45)","Sicoob":"linear-gradient(135deg,#0b8a8f,#003641)","Sicredi":"linear-gradient(135deg,#4cae32,#1e6b12)","Mercado Pago":"linear-gradient(135deg,#19b3f0,#0067b1)","Banco do Brasil":"linear-gradient(135deg,#2b4eb0,#001b66)"};
+CORES[PIX]="linear-gradient(135deg,#475569,#1e293b)";
+const cor=n=>CORES[n]||CORES[PIX];
+const fmt=n=>n.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let db=null,itens=[],cartoes=[],mes,edG=null,banco=null,aba="bancos",armado=null,ok={g:false,c:false};
+const idx=m=>{const[a,b]=m.split("-").map(Number);return a*12+b-1};
+const ym=i=>Math.floor(i/12)+"-"+String(i%12+1).padStart(2,"0");
+const mesTxt=()=>MESES[idx(mes)%12]+" "+mes.slice(0,4);
+function doMes(){const M=idx(mes),r=[];for(const x of itens){const s=idx(x.mes);if(isNaN(s))continue;
+  if(x.fixa){if(M>=s)r.push({...x,info:"fixa"})}
+  else{const k=M-s,p=(x.pAtual||1)+k,t=x.pTotal||1;if(k>=0&&p<=t)r.push({...x,info:t>1?"parcela "+p+"/"+t:""})}}
+  return r}
+const soma=a=>a.reduce((s,x)=>s+Math.round(x.valor*100),0)/100;
+function nomes(){const n=cartoes.map(c=>c.nome);for(const x of itens)if(!n.includes(x.cartao))n.push(x.cartao);if(!n.includes(PIX))n.push(PIX);
+  const o=Object.keys(CORES);return n.sort((a,b)=>(o.indexOf(a)+99*(o.indexOf(a)<0))-(o.indexOf(b)+99*(o.indexOf(b)<0)))}
+function textoDe(p){const l=doMes().filter(x=>x.pessoa==p),o=["Contas de "+mesTxt()+" ("+p+")",""];
+  for(const b of nomes()){const g=l.filter(x=>x.cartao==b);if(!g.length)continue;
+    o.push(b+" - "+fmt(soma(g)));g.forEach(x=>o.push("  • "+x.desc+(x.info?" ("+x.info+")":"")+": "+fmt(x.valor)));o.push("")}
+  o.push(l.length?"TOTAL: "+fmt(soma(l)):"Nada neste mês.");return o.join("\n")}
+function render(){
+  const r=doMes(),de=p=>ok.g?fmt(soma(r.filter(x=>x.pessoa==p))):"…";
+  $("mesNome").textContent=mesTxt();
+  $("meu").textContent=de("Bruno");$("hMae").textContent=de("Mãe");$("hPai").textContent=de("Pai");$("hTot").textContent=ok.g?fmt(soma(r)):"…";
+  ["bancos","banco","familia"].forEach(t=>$("t-"+t).hidden=t!=(aba=="bancos"&&banco?"banco":aba));
+  $("grade").innerHTML=ok.g&&ok.c?nomes().map(n=>{const l=r.filter(x=>x.cartao==n),c=cartoes.find(c=>c.nome==n);
+    return `<button class="banco" data-b="${esc(n)}" style="background:${cor(n)}"><b>${esc(n)}</b><span><em>${fmt(soma(l))}</em><br><small>${l.length?l.length+(l.length>1?" lançamentos":" lançamento"):"sem gastos no mês"}${c&&c.venc?" · vence dia "+esc(c.venc):""}</small></span></button>`}).join(""):`<div class="vazio">Carregando…</div>`;
+  if(banco){const l=r.filter(x=>x.cartao==banco);
+    $("faixa").style.background=cor(banco);
+    $("faixa").innerHTML=`<small>${esc(banco)} · ${esc(mesTxt())}</small><div>${fmt(soma(l))}</div>`;
+    $("editarBanco").hidden=!cartoes.some(c=>c.nome==banco);
+    const ps=[...new Set(["Bruno","Mãe","Pai","Irmão",...l.map(x=>x.pessoa)])];
+    $("detalhe").innerHTML=l.length?ps.map(p=>{const g=l.filter(x=>x.pessoa==p);if(!g.length)return"";
+      return `<div class="sub"><span>${p=="Bruno"?"Meus gastos":esc(p)}</span><span>${fmt(soma(g))}</span></div><div class="lista">`+g.map(x=>`<button class="it" data-g="${esc(x.id)}"><i>${Object.keys(CATS).find(k=>CATS[k]==x.cat)||"📦"}</i><span>${esc(x.desc)}<small>${esc([x.cat,x.info].filter(Boolean).join(" · "))}</small></span><em>${fmt(x.valor)}</em></button>`).join("")+`</div>`}).join(""):`<div class="sub"></div><div class="lista"><div class="vazio">Nenhum gasto neste banco em ${esc(mesTxt())}</div></div>`}
+  $("familia").innerHTML=ok.g?["Mãe","Pai","Irmão","Bruno"].map(p=>`<div class="pess"><div class="l"><b>${p=="Bruno"?"Minha parte":p}</b><b>${de(p)}</b></div><pre>${esc(textoDe(p))}</pre><button data-p="${p}">Copiar para mandar</button></div>`).join(""):`<div class="vazio">Carregando…</div>`;
+}
+function aviso(t){const e=$("toast");e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(()=>e.hidden=true,3000)}
+function abrirG(x){if(!db||!ok.g)return aviso("Ainda conectando. Tente em alguns segundos.");
+  edG=x||null;armado=null;$("apagarG").textContent="Apagar";$("apagarG").hidden=!x;
+  $("tituloG").textContent=x?"Editar gasto":"Novo gasto";
+  $("cartao").innerHTML=nomes().map(n=>`<option>${esc(n)}</option>`).join("");
+  $("cat").innerHTML=Object.values(CATS).map(n=>`<option>${n}</option>`).join("");
+  $("valor").value=x?x.valor.toFixed(2).replace(".",","):"";$("desc").value=x?x.desc:"";
+  if(x){$("cartao").value=x.cartao;$("cat").value=x.cat}else if(banco)$("cartao").value=banco;
+  $("pessoa").value=x?x.pessoa:"Bruno";$("mes").value=x?x.mes:mes;$("fixa").checked=!!(x&&x.fixa);
+  $("pAtual").value=x?.pAtual||1;$("pTotal").value=x?.pTotal||1;$("parcBox").hidden=$("fixa").checked;
+  $("fg").hidden=false}
+function lerValor(s){s=s.replace(/[^\d,.]/g,"");if(s.includes(","))s=s.replace(/\./g,"").replace(",",".");return Math.round(parseFloat(s)*100)/100}
+$("formG").onsubmit=async e=>{e.preventDefault();
+  const v=lerValor($("valor").value),pa=+$("pAtual").value||1,pt=+$("pTotal").value||1,f=$("fixa").checked;
+  if(!(v>0))return aviso("Digite um valor válido.");
+  if(!f&&pa>pt)return aviso("A parcela nº não pode ser maior que o total.");
+  const d={valor:v,desc:$("desc").value.trim(),cartao:$("cartao").value,pessoa:$("pessoa").value,cat:$("cat").value,mes:$("mes").value,fixa:f,pAtual:f?1:pa,pTotal:f?1:pt};
+  const id=edG?edG.id:Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+  try{await db.doc("lancamentos/"+id).set(d);$("fg").hidden=true;aviso("Salvo")}catch(_){aviso("Não consegui salvar. Tente de novo.")}};
+$("apagarG").onclick=async()=>{if(armado!==edG.id){armado=edG.id;$("apagarG").textContent="Confirmar?";return}
+  try{await db.doc("lancamentos/"+edG.id).delete();$("fg").hidden=true;aviso("Apagado")}catch(_){aviso("Não consegui apagar.")}};
+$("editarBanco").onclick=()=>{const c=cartoes.find(c=>c.nome==banco);if(!c)return;$("cVenc").value=c.venc||"";$("fc").hidden=false};
+$("formC").onsubmit=async e=>{e.preventDefault();const c=cartoes.find(c=>c.nome==banco);
+  try{await db.doc("cartoes/"+c.id).update({venc:$("cVenc").value||""});$("fc").hidden=true;aviso("Salvo")}catch(_){aviso("Não consegui salvar. Tente de novo.")}};
+document.querySelectorAll("[data-fechar]").forEach(b=>b.onclick=()=>{$("fg").hidden=$("fc").hidden=$("ft").hidden=true});
+$("fixa").onchange=()=>$("parcBox").hidden=$("fixa").checked;
+$("novo").onclick=()=>abrirG();
+$("grade").onclick=e=>{const b=e.target.closest("[data-b]");if(b){banco=b.dataset.b;render();scrollTo(0,0)}};
+$("voltar").onclick=()=>{banco=null;render()};
+$("detalhe").onclick=e=>{const b=e.target.closest("[data-g]");if(b)abrirG(itens.find(x=>x.id==b.dataset.g))};
+$("familia").onclick=async e=>{const b=e.target.closest("[data-p]");if(!b)return;const t=textoDe(b.dataset.p);
+  try{await navigator.clipboard.writeText(t);aviso("Copiado! É só colar no WhatsApp")}catch(_){$("texto").value=t;$("ft").hidden=false}};
+$("ant").onclick=()=>{mes=ym(idx(mes)-1);render()};$("prox").onclick=()=>{mes=ym(idx(mes)+1);render()};
+document.querySelectorAll("nav [data-t]").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav [data-t]").forEach(o=>o.classList.toggle("on",o==b));aba=b.dataset.t;banco=null;render()});
+const hoje=new Date();mes=ym(Math.max(hoje.getFullYear()*12+hoje.getMonth(),idx("2027-01")));
+render();
+const K="minhas-financas";
+let cfg=null;try{cfg=JSON.parse(localStorage.getItem(K))}catch(_){}
+async function api(c,acao,extra){
+  const r=await fetch(c.url,{method:"POST",body:JSON.stringify({senha:c.senha,acao,...extra})});
+  const j=await r.json();if(!j.ok)throw new Error(j.erro||"erro");return j}
+function aplicar(j){itens=j.lancamentos;cartoes=j.cartoes;ok.g=ok.c=true;render()}
+async function carregar(){if(!cfg)return;try{aplicar(await api(cfg,"ler"))}catch(e){aviso(e.message=="senha"?"Senha errada.":"Sem conexão com o Google. Tente de novo.");if(e.message=="senha")$("fl").hidden=false}}
+db={doc(p){const[col,id]=p.split("/"),go=async(acao,dados)=>aplicar(await api(cfg,acao,{col,id,dados}));
+  return{set:d=>go("salvar",d),update:d=>go("salvar",d),delete:()=>go("apagar")}}};
+$("formL").onsubmit=async e=>{e.preventDefault();const c={url:$("lUrl").value.trim(),senha:$("lSenha").value};
+  if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(c.url))return aviso("O link precisa ser do script.google.com e terminar em /exec");
+  try{const j=await api(c,"ler");cfg=c;try{localStorage.setItem(K,JSON.stringify(c))}catch(_){}$("fl").hidden=true;aplicar(j)}
+  catch(e){aviso(e.message=="senha"?"Senha errada.":"Não consegui conectar. Confira o link.")}};
+if(cfg)carregar();else $("fl").hidden=false;
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)carregar()});
+setInterval(()=>{if(!document.hidden)carregar()},30000);
+</script>
+</body>
+</html>

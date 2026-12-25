@@ -48,6 +48,7 @@ body.pj .tres{display:none}
 :root body.pj{--ac:#0f6e80}
 body.pj .contas button.on{background:var(--ac);box-shadow:none}
 body.pj .hero{background:linear-gradient(135deg,#000 15%,#0f6e80 70%,#2a9bb5);box-shadow:0 10px 26px #0f6e8040}
+#valorEmp .lista{padding:0;overflow:hidden}#valorEmp button.largo{border:0;border-radius:18px;padding:13px;width:100%;text-align:left;font:inherit;cursor:pointer}#valorEmp small{display:block}
 .subab{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
 .subab button{border:2px solid var(--ac);background:none;border-radius:14px;padding:11px 4px;font-weight:700;font-size:13px}
 .subab button.on{background:var(--ac);color:#fff}
@@ -103,6 +104,7 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)
     <div id="detalhe"></div>
   </section>
   <section id="t-gestao" hidden><h2>Gestão da Empresa</h2>
+    <div class="cards" id="valorEmp"></div>
     <div class="subab" id="abasG"><button data-g2="caixa" style="grid-column:1/-1;flex:1 0 100%">DINHEIRO DA EMPRESA</button><button data-g2="estoque">ESTOQUE</button><button data-g2="forn">FORNECEDORES</button><button data-g2="vendas">VENDAS</button><button data-g2="lucros">LUCROS E GASTOS</button></div>
     <div id="gestao"></div></section>
   <section id="t-familia" hidden><h2>Detalhes · copiar e mandar</h2><div id="familia"></div></section>
@@ -171,6 +173,7 @@ nav .mais{background:var(--ac);color:#fff;border-radius:24px;padding:13px 22px;f
   <label for="aCond">Condição</label><select id="aCond"><option>Lacrado</option><option>Seminovo</option></select>
   <label for="aForn">Fornecedor</label><select id="aForn"></select>
   <div class="duo"><div><label for="aCusto">Custo</label><input id="aCusto" inputmode="decimal" placeholder="0,00" required></div><div><label for="aData">Data da compra</label><input id="aData" type="date"></div></div>
+  <label for="aPreco">Valor de venda (anúncio)</label><input id="aPreco" inputmode="decimal" placeholder="0,00">
   <label for="aObs">IMEI ou observação (opcional)</label><input id="aObs">
   <div class="acoes"><button type="button" class="del" id="apagarA">Apagar</button><button type="button" data-x>Cancelar</button><button class="ok">Salvar</button></div>
 </form></div>
@@ -253,7 +256,7 @@ function render(){
       return `<div class="sub"><span>${pj?"Gastos da loja":p=="Bruno"?"Meus gastos":esc(quem(p))}</span><span>${fmt(soma(g))}</span></div><div class="lista">`+g.map(x=>`<button class="it" data-g="${esc(x.id)}"><i>${Object.keys(CATS).find(k=>CATS[k]==x.cat)||"📦"}</i><span>${esc(x.desc)}<small>${esc([x.cat,x.info].filter(Boolean).join(" · "))}</small></span><em>${fmt(x.valor)}</em></button>`).join("")+`</div>`}).join(""):`<div class="sub"></div><div class="lista"><div class="vazio">Nenhum gasto neste banco em ${esc(mesTxt())}</div></div>`}
   $("familia").innerHTML=ok.g?["Bruno","Pai","Mãe","Irmão"].map(p=>`<div class="pess"><div class="l"><b>${p=="Bruno"?"Minhas contas":quem(p)}</b><b>${de(p)}</b></div><pre>${esc(textoDe(p))}</pre><button data-p="${p}">Copiar para mandar</button></div>`).join(""):`<div class="vazio">Carregando…</div>`;
 }
-let aps=[],forns=[],caixas=[],edD=null,abaG="estoque",mesG,aberto=null,edA=null,edF=null,confirma=null;
+let aps=[],forns=[],caixas=[],edD=null,verValor=false,abaG="estoque",mesG,aberto=null,edA=null,edF=null,confirma=null;
 const dia=()=>{const d=new Date();return ym(d.getFullYear()*12+d.getMonth())+"-"+String(d.getDate()).padStart(2,"0")};
 const dBR=s=>s?s.split("-").reverse().join("/"):"";
 const nomeF=id=>(forns.find(f=>f.id==id)||{}).nome||"Sem fornecedor";
@@ -268,6 +271,9 @@ function renderG(){
   if(!ok.g){$("gestao").innerHTML=`<div class="vazio">Carregando…</div>`;return}
   const est=aps.filter(a=>!a.venda).sort((a,b)=>(b.compra||"").localeCompare(a.compra||"")),
     vend=aps.filter(a=>a.venda&&(a.vendidoEm||"").startsWith(mesG)).sort((a,b)=>b.vendidoEm.localeCompare(a.vendidoEm));
+  const din=tot(caixas,c=>c.saldo),custoE=tot(est,a=>a.custo),vendaE=tot(est,a=>a.preco),semP=est.filter(a=>!a.preco).length;
+  $("valorEmp").innerHTML=`<button class="largo" id="abreValor"><small>Valor da empresa (estoque no custo + dinheiro)</small><b>${fmt(custoE+din)}</b><small>Estoque ${fmt(custoE)} · Dinheiro ${fmt(din)}</small><small>${verValor?"Toque para fechar ▲":"Toque para ver pelo valor de venda ▼"}</small></button>`+
+    (verValor?`<div class="largo"><small>Valor da empresa pelo preço de venda + dinheiro</small><b>${fmt(vendaE+din)}</b><small>Estoque na venda ${fmt(vendaE)} · Lucro esperado ${fmt(tot(est.filter(a=>a.preco),a=>a.preco-a.custo))}</small>${semP?`<small>Atenção: ${semP} sem valor de venda</small>`:""}</div><div class="lista" style="grid-column:1/-1">${est.map(a=>`<button class="it" data-a="${esc(a.id)}"><i>📱</i><span>${esc(titulo(a))}<small>${esc([a.obs,"custo "+fmt(a.custo)].filter(Boolean).join(" · "))}</small></span><em>${a.preco?fmt(a.preco):"informar venda"}</em></button>`).join("")}</div>`:"");
   let h="";
   if(abaG=="caixa")h=`<div class="cards"><div class="largo"><small>Total no Pix e em dinheiro</small><b>${fmt(tot(caixas,c=>c.saldo))}</b></div></div><button class="acaoG" data-novo="cx">＋ Nova conta ou dinheiro</button><div class="sub"><span>Toque para atualizar o saldo</span></div>`+
     lista(caixas.map(c=>`<button class="it" data-cx="${esc(c.id)}"><i>💰</i><span>${esc(c.nome)}<small>atualizado em ${dBR(c.data)}</small></span><em>${fmt(c.saldo)}</em></button>`).join(""),"Nenhuma conta cadastrada");
@@ -289,21 +295,20 @@ async function gravar(tipo,obj,msg){const{id,...d}=obj;
 async function apagarEmp(id,botao,texto){if(confirma!==id){confirma=id;botao.textContent="Confirmar?";return}
   try{await db.doc("lancamentos/"+id).delete();fecharG();aviso(texto)}catch(_){aviso("Não consegui apagar.")}}
 function abrirAp(a,forn){if(!ok.g||!db)return aviso("Ainda conectando.");
-  if(!forns.length){aviso("Cadastre um fornecedor primeiro.");return abrirF()}
   fecharG();edA=a||null;confirma=null;$("apagarA").textContent="Apagar";$("apagarA").hidden=!a;$("tituloA").textContent=a?"Editar aparelho":"Comprei um iPhone";
   $("aForn").innerHTML=`<option value="">Não informado</option>`+forns.map(f=>`<option value="${esc(f.id)}">${esc(f.nome)}</option>`).join("");
   for(const[i,k]of[["aModelo","modelo"],["aGb","gb"],["aCor","cor"],["aObs","obs"]])$(i).value=a?.[k]||"";
   $("aCond").value=a?.cond||"Lacrado";$("aForn").value=a?.forn||forn||"";
-  $("aCusto").value=a&&a.custo?a.custo.toFixed(2).replace(".",","):"";$("aData").value=a?a.compra||"":dia();$("fa").hidden=false}
+  $("aCusto").value=a&&a.custo?a.custo.toFixed(2).replace(".",","):"";$("aData").value=a?a.compra||"":dia();$("aPreco").value=a&&a.preco?a.preco.toFixed(2).replace(".",","):"";$("fa").hidden=false}
 function abrirV(a){fecharG();edA=a;confirma=null;$("desfazer").textContent="Desfazer venda";$("desfazer").hidden=!a.venda;
   $("tituloV").textContent=(a.venda?"Venda: ":"Vender: ")+titulo(a);
-  $("vPreco").value=a.venda?a.venda.toFixed(2).replace(".",","):"";$("vData").value=a.vendidoEm||dia();
+  $("vPreco").value=a.venda?a.venda.toFixed(2).replace(".",","):a.preco?a.preco.toFixed(2).replace(".",","):"";$("vData").value=a.vendidoEm||dia();
   $("vGasto").value=a.gasto?a.gasto.toFixed(2).replace(".",","):"";$("vCliente").value=a.cliente||"";$("fv").hidden=false}
 function abrirF(f){if(!ok.g||!db)return aviso("Ainda conectando.");
   fecharG();edF=f||null;confirma=null;$("apagarF").textContent="Apagar";$("apagarF").hidden=!f;$("tituloF").textContent=f?"Editar fornecedor":"Novo fornecedor";
   $("fNome").value=f?.nome||"";$("fZap").value=f?.zap||"";$("ff").hidden=false}
 $("formA").onsubmit=e=>{e.preventDefault();const custo=lerValor($("aCusto").value);if(!(custo>0))return aviso("Digite o custo.");
-  gravar("@EMP",{...edA,modelo:$("aModelo").value.trim(),gb:$("aGb").value.trim(),cor:$("aCor").value.trim(),cond:$("aCond").value,forn:$("aForn").value,custo,compra:$("aData").value,obs:$("aObs").value.trim()})};
+  gravar("@EMP",{...edA,modelo:$("aModelo").value.trim(),gb:$("aGb").value.trim(),cor:$("aCor").value.trim(),cond:$("aCond").value,forn:$("aForn").value,custo,compra:$("aData").value,obs:$("aObs").value.trim(),preco:lerValor($("aPreco").value)||0})};
 $("formV").onsubmit=e=>{e.preventDefault();const venda=lerValor($("vPreco").value);if(!(venda>0))return aviso("Digite o preço.");
   gravar("@EMP",{...edA,venda,vendidoEm:$("vData").value,gasto:lerValor($("vGasto").value)||0,cliente:$("vCliente").value.trim()},"Venda salva")};
 function abrirD(c){if(!ok.g||!db)return aviso("Ainda conectando.");
@@ -320,6 +325,7 @@ $("apagarA").onclick=()=>apagarEmp(edA.id,$("apagarA"),"Apagado");
 $("apagarF").onclick=()=>{if(aps.some(a=>a.forn==edF.id))return aviso("Esse fornecedor tem aparelhos cadastrados.");apagarEmp(edF.id,$("apagarF"),"Apagado")};
 document.querySelectorAll("[data-x]").forEach(b=>b.onclick=fecharG);
 document.querySelectorAll("[data-g2]").forEach(b=>b.onclick=()=>{abaG=b.dataset.g2;render()});
+$("valorEmp").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.id=="abreValor"){verValor=!verValor;renderG()}else abrirV(aps.find(a=>a.id==b.dataset.a))};
 $("gestao").onclick=e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
   if(d.novo=="ap")abrirAp(null,d.de);else if(d.novo=="forn")abrirF();else if(d.novo=="cx")abrirD();else if(d.cx)abrirD(caixas.find(c=>c.id==d.cx));
   else if(d.ef)abrirF(forns.find(f=>f.id==d.ef));else if(d.f){aberto=aberto==d.f?null:d.f;renderG()}

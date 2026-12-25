@@ -264,7 +264,7 @@ function renderG(){
     vend=aps.filter(a=>a.venda&&(a.vendidoEm||"").startsWith(mesG)).sort((a,b)=>b.vendidoEm.localeCompare(a.vendidoEm));
   let h="";
   if(abaG=="estoque")h=`<div class="cards"><div><small>Aparelhos em estoque</small><b>${est.length}</b></div><div><small>Dinheiro parado</small><b>${fmt(tot(est,a=>a.custo))}</b></div></div><button class="acaoG" data-novo="ap">＋ Comprei um iPhone</button><div class="sub"><span>Toque para vender ou editar</span></div>`+
-    lista(est.map(a=>linha(a,[a.cond,nomeF(a.forn),dBR(a.compra)].join(" · "),a.custo)).join(""),"Nenhum aparelho no estoque");
+    lista(est.map(a=>linha(a,[a.obs,a.cond,nomeF(a.forn),a.compra&&dBR(a.compra)].filter(Boolean).join(" · "),a.custo)).join(""),"Nenhum aparelho no estoque");
   if(abaG=="forn")h=`<button class="acaoG" data-novo="forn">＋ Cadastrar fornecedor</button>`+(forns.length?forns.map(f=>{const l=aps.filter(a=>a.forn==f.id),ab=aberto==f.id;
       return `<div class="sub"></div><div class="lista"><button class="it" data-f="${esc(f.id)}"><i>🚚</i><span>${esc(f.nome)}<small>${l.length} aparelho${l.length==1?"":"s"}${f.zap?" · "+esc(f.zap):""}</small></span><em>${fmt(tot(l,a=>a.custo))}</em></button>`+
         (ab?l.map(a=>linha(a,[dBR(a.compra),a.venda?"vendido":"em estoque"].join(" · "),a.custo)).join("")+`<button class="it" data-novo="ap" data-de="${esc(f.id)}"><i>＋</i><span>Comprei um iPhone deste fornecedor</span></button><button class="it" data-ef="${esc(f.id)}"><i>✏️</i><span>Editar fornecedor</span></button>`:"")+`</div>`}).join(""):`<div class="sub"></div>`+lista("","Nenhum fornecedor cadastrado"));

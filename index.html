@@ -169,8 +169,8 @@ nav .mais{background:var(--ac);color:#fff;border-radius:24px;padding:13px 22px;f
   <label for="aModelo">Modelo</label><input id="aModelo" placeholder="iPhone 15 Pro" required>
   <div class="duo"><div><label for="aGb">Memória</label><input id="aGb" placeholder="128GB"></div><div><label for="aCor">Cor</label><input id="aCor"></div></div>
   <label for="aCond">Condição</label><select id="aCond"><option>Lacrado</option><option>Seminovo</option></select>
-  <label for="aForn">Fornecedor</label><select id="aForn" required></select>
-  <div class="duo"><div><label for="aCusto">Custo</label><input id="aCusto" inputmode="decimal" placeholder="0,00" required></div><div><label for="aData">Data da compra</label><input id="aData" type="date" required></div></div>
+  <label for="aForn">Fornecedor</label><select id="aForn"></select>
+  <div class="duo"><div><label for="aCusto">Custo</label><input id="aCusto" inputmode="decimal" placeholder="0,00" required></div><div><label for="aData">Data da compra</label><input id="aData" type="date"></div></div>
   <label for="aObs">IMEI ou observação (opcional)</label><input id="aObs">
   <div class="acoes"><button type="button" class="del" id="apagarA">Apagar</button><button type="button" data-x>Cancelar</button><button class="ok">Salvar</button></div>
 </form></div>
@@ -254,7 +254,7 @@ const nomeF=id=>(forns.find(f=>f.id==id)||{}).nome||"Sem fornecedor";
 const titulo=a=>[a.modelo,a.gb,a.cor].filter(Boolean).join(" ");
 const tot=(l,f)=>l.reduce((s,x)=>s+Math.round((f(x)||0)*100),0)/100;
 const lucro=a=>a.venda-a.custo-(a.gasto||0);
-const linha=(a,sub,val)=>`<button class="it" data-a="${esc(a.id)}"><i>📱</i><span>${esc(titulo(a))}<small>${esc(sub)}</small></span><em>${fmt(val)}</em></button>`;
+const linha=(a,sub,val)=>`<button class="it" data-a="${esc(a.id)}"><i>📱</i><span>${esc(titulo(a))}<small>${esc(sub)}</small></span><em>${val?fmt(val):"informar custo"}</em></button>`;
 const lista=(h,vazio)=>`<div class="lista">${h||`<div class="vazio">${vazio}</div>`}</div>`;
 function gastosDoMes(m){const c=conta,v=mes;conta="PJ";mes=m;const r=doMes();conta=c;mes=v;return r}
 function renderG(){
@@ -283,10 +283,10 @@ async function apagarEmp(id,botao,texto){if(confirma!==id){confirma=id;botao.tex
 function abrirAp(a,forn){if(!ok.g||!db)return aviso("Ainda conectando.");
   if(!forns.length){aviso("Cadastre um fornecedor primeiro.");return abrirF()}
   fecharG();edA=a||null;confirma=null;$("apagarA").textContent="Apagar";$("apagarA").hidden=!a;$("tituloA").textContent=a?"Editar aparelho":"Comprei um iPhone";
-  $("aForn").innerHTML=forns.map(f=>`<option value="${esc(f.id)}">${esc(f.nome)}</option>`).join("");
+  $("aForn").innerHTML=`<option value="">Não informado</option>`+forns.map(f=>`<option value="${esc(f.id)}">${esc(f.nome)}</option>`).join("");
   for(const[i,k]of[["aModelo","modelo"],["aGb","gb"],["aCor","cor"],["aObs","obs"]])$(i).value=a?.[k]||"";
-  $("aCond").value=a?.cond||"Lacrado";if(a?.forn||forn)$("aForn").value=a?.forn||forn;
-  $("aCusto").value=a?a.custo.toFixed(2).replace(".",","):"";$("aData").value=a?.compra||dia();$("fa").hidden=false}
+  $("aCond").value=a?.cond||"Lacrado";$("aForn").value=a?.forn||forn||"";
+  $("aCusto").value=a&&a.custo?a.custo.toFixed(2).replace(".",","):"";$("aData").value=a?a.compra||"":dia();$("fa").hidden=false}
 function abrirV(a){fecharG();edA=a;confirma=null;$("desfazer").textContent="Desfazer venda";$("desfazer").hidden=!a.venda;
   $("tituloV").textContent=(a.venda?"Venda: ":"Vender: ")+titulo(a);
   $("vPreco").value=a.venda?a.venda.toFixed(2).replace(".",","):"";$("vData").value=a.vendidoEm||dia();

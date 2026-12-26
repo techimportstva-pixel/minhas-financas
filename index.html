@@ -11,6 +11,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="apple-touch-icon.png">
 <title>Minhas Finanças</title>
+<script defer src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" integrity="sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk" crossorigin="anonymous"></script>
 <meta name="claude:search" content="Aplicativo de finanças pessoais para celular, com um cartão colorido para cada banco. Tocar num banco abre os gastos detalhados do mês por pessoa, com parcelas e contas fixas. Também lança gastos e copia a parte de cada familiar para enviar por mensagem.">
 <style>
 :root{--bg:#f1f2f6;--card:#fff;--tx:#14161c;--mut:#6b7080;--line:#e6e8ef;--ac:#2563eb;--bad:#d33}
@@ -48,19 +49,49 @@ body.pj .tres{display:none}
 :root body.pj{--ac:#0f6e80}
 body.pj .contas button.on{background:var(--ac);box-shadow:none}
 body.pj .hero{background:linear-gradient(135deg,#000 15%,#0f6e80 70%,#2a9bb5);box-shadow:0 10px 26px #0f6e8040}
-#valorEmp .lista{padding:0;overflow:hidden}#valorEmp button.largo{border:0;border-radius:18px;padding:13px;width:100%;text-align:left;font:inherit;cursor:pointer}#valorEmp small{display:block}
 .subab{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
 .subab button{border:2px solid var(--ac);background:none;border-radius:14px;padding:11px 4px;font-weight:700;font-size:13px}
 .subab button.on{background:var(--ac);color:#fff}
-.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
-.cards div{background:var(--card);border-radius:18px;padding:13px;min-width:0}
-.cards small{display:block;color:var(--mut);font-size:12px}
-.cards b{font-size:18px;font-variant-numeric:tabular-nums}
-.cards .largo{grid-column:1/-1;background:linear-gradient(135deg,#000 15%,#0f6e80 70%,#2a9bb5);color:#fff}
-.cards .largo small{color:#fffc}
-.cards .largo b{font-size:28px}
-.acaoG{width:100%;margin-top:14px;padding:14px;border-radius:16px;border:0;background:var(--ac);color:#fff;font-weight:700}
-#abasG{grid-template-columns:1fr 1fr}
+.gtopo{display:flex;align-items:center;gap:12px;margin:4px 0 14px}
+.gtopo button{border:0;background:var(--card);border-radius:14px;width:44px;height:44px;font-size:24px;flex:none}
+.gtopo h2{margin:0;font-size:20px;text-transform:none;letter-spacing:0;color:var(--tx)}
+.vbox{display:block;width:100%;text-align:left;border:0;border-radius:24px;padding:20px;color:#fff;background:linear-gradient(135deg,#000 15%,#0f6e80 70%,#2a9bb5);margin-bottom:10px}
+.vbox small{display:block;opacity:.85;font-size:12px}
+.vbox b{display:block;font-size:34px;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+.vbox.alvo{background:linear-gradient(135deg,#052e16,#15803d)}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.kpi{background:var(--card);border-radius:18px;padding:13px;border:0;text-align:left;min-width:0}
+.kpi small{display:block;color:var(--mut);font-size:12px}
+.kpi b{display:block;font-size:18px;font-variant-numeric:tabular-nums}
+.kpi i{font-style:normal;font-size:22px;display:block;margin-bottom:4px}
+.pos{color:#16a34a}
+.acaoG{display:block;width:100%;margin:0 0 10px;padding:15px;border-radius:16px;border:0;background:var(--ac);color:#fff;font-weight:700}
+.acaoG.sec{background:var(--card);color:var(--tx)}
+.busca{width:100%;padding:13px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card)}
+.chips{display:flex;gap:8px;margin:10px 0}
+.chips button{flex:1;border:1px solid var(--line);background:var(--card);border-radius:20px;padding:8px 4px;font-size:13px;font-weight:600}
+.chips button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.ap{display:block;width:100%;text-align:left;border:0;background:var(--card);border-radius:18px;padding:14px;margin-bottom:8px}
+.ap .l1{display:flex;justify-content:space-between;gap:8px;font-weight:600}
+.tag{font-size:11px;font-weight:700;border-radius:20px;padding:3px 9px;background:var(--bg);white-space:nowrap;align-self:flex-start}
+.ap .sm{color:var(--mut);font-size:12px;margin:2px 0 10px}
+.tri{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.tri div{background:var(--bg);border-radius:12px;padding:7px 8px;min-width:0}
+.tri small{display:block;color:var(--mut);font-size:11px}
+.tri b{font-size:13px;font-variant-numeric:tabular-nums}
+.ficha{background:var(--card);border-radius:20px;padding:6px 16px;margin-bottom:10px}
+.ficha p{display:flex;justify-content:space-between;gap:12px;margin:0;padding:11px 0;border-top:1px solid var(--line)}
+.ficha p:first-child{border-top:0}
+.ficha span{color:var(--mut)}
+.ficha b{text-align:right}
+.bloco{background:var(--card);border-radius:20px;padding:4px 16px 16px;margin-bottom:12px}
+.bloco label{display:block;font-size:12px;color:var(--mut);margin:12px 0 5px}
+.bloco input,.bloco select,.bloco textarea{width:100%;min-width:0;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg)}
+.bloco h4{margin:12px 0 0}
+.item{border-top:1px solid var(--line);margin-top:14px;padding-top:2px}
+.item .x{border:0;background:none;color:var(--bad);font-weight:600;padding:10px 0 0}
+.total{display:flex;justify-content:space-between;align-items:baseline;margin:0 4px 12px;font-weight:600}
+.total b{font-size:26px;font-variant-numeric:tabular-nums}
 </style>
 <header>
   <div class="contas"><button data-c="PF" class="on">Pessoal<small>CPF</small></button><button data-c="PJ">Tech Imports<small>CNPJ</small></button></div>
@@ -103,10 +134,27 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)
     <div class="faixa" id="faixa"></div>
     <div id="detalhe"></div>
   </section>
-  <section id="t-gestao" hidden><h2>Gestão da Empresa</h2>
-    <div class="cards" id="valorEmp"></div>
-    <div class="subab" id="abasG"><button data-g2="caixa" style="grid-column:1/-1;flex:1 0 100%">DINHEIRO DA EMPRESA</button><button data-g2="estoque">ESTOQUE</button><button data-g2="forn">FORNECEDORES</button><button data-g2="vendas">VENDAS</button><button data-g2="lucros">LUCROS E GASTOS</button></div>
-    <div id="gestao"></div></section>
+  <section id="t-gestao" hidden>
+    <div class="gtopo" id="gTopo"><button id="gVoltar" aria-label="Voltar">‹</button><h2 id="gTitulo"></h2></div>
+    <div id="gestao"></div>
+    <form id="telaCupom" hidden autocomplete="off">
+      <div class="bloco"><label for="cNome">Nome do cliente *</label><input id="cNome" required>
+        <div class="duo"><div><label for="cCpf">CPF</label><input id="cCpf" inputmode="numeric"></div><div><label for="cFone">Telefone</label><input id="cFone" inputmode="tel"></div></div>
+        <label for="cEnd">Endereço</label><input id="cEnd" placeholder="Rua, número, bairro, cidade">
+        <label for="cData">Data da venda</label><input id="cData" type="date" required></div>
+      <div class="bloco"><label for="cEstoque">Adicionar aparelho do estoque</label><select id="cEstoque"></select>
+        <div id="cItens"></div>
+        <label></label><button type="button" class="acaoG sec" id="cAvulso" style="border:1px dashed var(--mut);margin:0">＋ Acessório ou outro item</button></div>
+      <div class="bloco"><div class="duo"><div><label for="cDesc">Desconto</label><input id="cDesc" inputmode="decimal" placeholder="0,00"></div><div><label for="cPag">Pagamento</label><select id="cPag"><option>Pix</option><option>Dinheiro</option><option>Cartão de débito</option><option>Cartão de crédito</option><option>Mais de uma forma</option></select></div></div>
+        <label for="cPagObs">Detalhe do pagamento</label><input id="cPagObs" placeholder="12x de R$ 250, entrada…">
+        <label for="cTroca">Aparelho recebido na troca (modelo e IMEI)</label><input id="cTroca">
+        <label for="cTrocaV">Valor da troca</label><input id="cTrocaV" inputmode="decimal" placeholder="0,00">
+        <label for="cGar">Garantia</label><select id="cGar"><option>90 dias</option><option>6 meses</option><option>1 ano</option></select>
+        <label for="cObs">Observações</label><textarea id="cObs" rows="2"></textarea></div>
+      <div class="total"><span>Total a pagar</span><b id="cTotal">R$ 0,00</b></div>
+      <button class="acaoG" id="cGerar">Gerar PDF</button>
+    </form>
+  </section>
   <section id="t-familia" hidden><h2>Detalhes · copiar e mandar</h2><div id="familia"></div></section>
 </main>
 <style>
@@ -183,7 +231,7 @@ nav .mais{background:var(--ac);color:#fff;border-radius:24px;padding:13px 22px;f
   <label for="vGasto">Gastos dessa venda (frete, taxa)</label><input id="vGasto" inputmode="decimal" placeholder="0,00">
   <label for="vCliente">Cliente (opcional)</label><input id="vCliente">
   <div class="acoes"><button type="button" class="del" id="desfazer">Desfazer venda</button><button type="button" data-x>Cancelar</button><button class="ok">Salvar</button></div>
-  <div class="acoes"><button type="button" id="editarAp">Editar dados da compra</button></div>
+  <div class="acoes"><button type="button" id="cupomV">Cupom de venda</button><button type="button" id="editarAp">Editar dados da compra</button></div>
 </form></div>
 <div class="fundo" id="fd" hidden><form class="folha" id="formD">
   <h3 id="tituloD"></h3>
@@ -239,7 +287,7 @@ function render(){
   document.querySelectorAll("nav [data-t]").forEach(o=>o.classList.toggle("on",o.dataset.t==aba));
   const r=doMes(),de=p=>ok.g?fmt(soma(r.filter(x=>x.pessoa==p))):"…";
   const mg=idx(mesG);$("mesNome").textContent=ge?MESES[mg%12]+" "+mesG.slice(0,4):mesTxt();
-  document.querySelector(".mes").hidden=ge&&["estoque","forn","caixa"].includes(abaG);document.querySelector(".hero").hidden=ge;
+  document.querySelector(".mes").hidden=ge&&!["vendas","lucros"].includes(abaG);document.querySelector(".contas").hidden=ge&&abaG!="home";document.querySelector(".hero").hidden=ge;
   $("meu").textContent=ok.g?fmt(soma(r)):"…";
   $("subab").hidden=!pj;document.querySelectorAll("[data-s]").forEach(b=>b.classList.toggle("on",b.dataset.s==sub));
   $("tituloB").textContent=pj&&sub=="outras"?"Outras dívidas · toque para ver":"Meus bancos · toque para ver os gastos";
@@ -256,7 +304,7 @@ function render(){
       return `<div class="sub"><span>${pj?"Gastos da loja":p=="Bruno"?"Meus gastos":esc(quem(p))}</span><span>${fmt(soma(g))}</span></div><div class="lista">`+g.map(x=>`<button class="it" data-g="${esc(x.id)}"><i>${Object.keys(CATS).find(k=>CATS[k]==x.cat)||"📦"}</i><span>${esc(x.desc)}<small>${esc([x.cat,x.info].filter(Boolean).join(" · "))}</small></span><em>${fmt(x.valor)}</em></button>`).join("")+`</div>`}).join(""):`<div class="sub"></div><div class="lista"><div class="vazio">Nenhum gasto neste banco em ${esc(mesTxt())}</div></div>`}
   $("familia").innerHTML=ok.g?["Bruno","Pai","Mãe","Irmão"].map(p=>`<div class="pess"><div class="l"><b>${p=="Bruno"?"Minhas contas":quem(p)}</b><b>${de(p)}</b></div><pre>${esc(textoDe(p))}</pre><button data-p="${p}">Copiar para mandar</button></div>`).join(""):`<div class="vazio">Carregando…</div>`;
 }
-let aps=[],forns=[],caixas=[],edD=null,verValor=false,abaG="estoque",mesG,aberto=null,edA=null,edF=null,confirma=null;
+let aps=[],forns=[],caixas=[],edD=null,abaG="home",pilha=[],sel=null,filtro="Todos",busca="",cupons=[],loja={},ci=[],cupomPronto=null,mesG,aberto=null,edA=null,edF=null,confirma=null;
 const dia=()=>{const d=new Date();return ym(d.getFullYear()*12+d.getMonth())+"-"+String(d.getDate()).padStart(2,"0")};
 const dBR=s=>s?s.split("-").reverse().join("/"):"";
 const nomeF=id=>(forns.find(f=>f.id==id)||{}).nome||"Sem fornecedor";
@@ -266,28 +314,159 @@ const lucro=a=>a.venda-a.custo-(a.gasto||0);
 const linha=(a,sub,val)=>`<button class="it" data-a="${esc(a.id)}"><i>📱</i><span>${esc(titulo(a))}<small>${esc(sub)}</small></span><em>${val?fmt(val):"informar custo"}</em></button>`;
 const lista=(h,vazio)=>`<div class="lista">${h||`<div class="vazio">${vazio}</div>`}</div>`;
 function gastosDoMes(m){const c=conta,v=mes;conta="PJ";mes=m;const r=doMes();conta=c;mes=v;return r}
+const TITULOS={home:"Gestão da Empresa",valor:"Valor da empresa",estoque:"Estoque",aparelho:"Aparelho",caixa:"Dinheiro da empresa",vendas:"Vendas",lucros:"Lucros e gastos",forn:"Fornecedores",fornd:"Fornecedor",cupons:"Cupons de venda",cupom:"Novo cupom",pronto:"Cupom gerado",loja:"Dados da loja"};
+const LOJA0={nome:"Tech Imports",cnpj:"",end:"Taiúva - SP",zap:"(16) 99382-5107",insta:"@tech_importstva"};
+const dadosLoja=()=>({...LOJA0,...loja});
+function ir(t,id){pilha.push({t:abaG,id:sel,y:scrollY});abaG=t;sel=id||null;render();scrollTo(0,0)}
+function voltarG(){const a=pilha.pop()||{t:"home"};abaG=a.t;sel=a.id||null;render();scrollTo(0,a.y||0)}
+const kpi=(rot,val,extra,tela,ico)=>`<${tela?"button":"div"} class="kpi"${tela?` data-ir="${tela}"`:""}>${ico?`<i>${ico}</i>`:""}<small>${rot}</small><b>${val}</b>${extra?`<small>${extra}</small>`:""}</${tela?"button":"div"}>`;
+const emEstoque=()=>aps.filter(a=>!a.venda).sort((a,b)=>titulo(a).localeCompare(titulo(b),"pt-BR",{numeric:true}));
+const bruto=c=>tot(c.itens,i=>i.qtd*i.valor);
+const fator=c=>{const b=bruto(c);return b?(b-(c.desc||0))/b:1};
+const totalC=c=>Math.max(0,Math.round((bruto(c)-(c.desc||0)-(c.trocaValor||0))*100)/100);
+function vendasDoMes(){
+  const v=aps.filter(a=>a.venda&&(a.vendidoEm||"").startsWith(mesG)).map(a=>({ap:a.id,nome:titulo(a),data:a.vendidoEm,cliente:a.cliente,valor:a.venda,custo:a.custo,gasto:a.gasto||0,qtd:1}));
+  for(const c of cupons)if((c.data||"").startsWith(mesG))for(const i of c.itens)if(!i.ap)v.push({cupom:c.id,nome:i.desc,data:c.data,cliente:c.cliente,valor:Math.round(i.qtd*i.valor*fator(c)*100)/100,custo:i.custo?i.qtd*i.custo:null,gasto:0,qtd:i.qtd});
+  return v.sort((a,b)=>b.data.localeCompare(a.data))}
+const lucroV=v=>v.custo==null?0:v.valor-v.custo-v.gasto;
+function cartaoAp(a){const l=a.preco?a.preco-a.custo:null;
+  return `<button class="ap" data-ver="${esc(a.id)}"><span class="l1"><span>${esc(titulo(a))}</span><span class="tag">${esc(a.cond||"")}</span></span><div class="sm">${esc([a.obs,a.forn&&nomeF(a.forn),a.compra&&"comprado "+dBR(a.compra)].filter(Boolean).join(" · ")||"sem observação")}</div>
+  <div class="tri"><div><small>Custo</small><b>${fmt(a.custo)}</b></div><div><small>Venda</small><b>${a.preco?fmt(a.preco):"informar"}</b></div><div><small>Lucro</small><b class="pos">${l==null?"—":fmt(l)}</b></div></div></button>`}
+function listaEstoque(){
+  const t=busca.trim().toLowerCase(),l=emEstoque().filter(a=>(filtro=="Todos"||a.cond==filtro)&&(!t||[titulo(a),a.obs,nomeF(a.forn)].join(" ").toLowerCase().includes(t)));
+  const g=[...new Set(l.map(a=>a.modelo))];
+  return g.map(m=>{const x=l.filter(a=>a.modelo==m);return `<div class="sub"><span>${esc(m)} · ${x.length}</span><span>${fmt(tot(x,a=>a.custo))}</span></div>`+x.map(cartaoAp).join("")}).join("")||lista("","Nenhum aparelho encontrado")}
+const TELAS={
+  home(){const est=emEstoque(),din=tot(caixas,c=>c.saldo),ce=tot(est,a=>a.custo),v=vendasDoMes();
+    return `<button class="vbox" data-ir="valor"><small>Valor da empresa hoje</small><b>${fmt(ce+din)}</b><small>Estoque no custo ${fmt(ce)} + dinheiro ${fmt(din)}</small><small>Toque para ver onde o dinheiro vai chegar ›</small></button>
+    <button class="acaoG" data-acao="cupom">🧾 Gerar cupom de venda</button><button class="acaoG sec" data-novo="ap">＋ Comprei um iPhone</button>
+    <div class="kpis">${kpi("Estoque",est.length+(est.length==1?" aparelho":" aparelhos"),fmt(ce),"estoque","📱")}${kpi("Dinheiro",fmt(din),"Pix e espécie","caixa","💰")}${kpi("Vendas do mês",fmt(tot(v,x=>x.valor)),tot(v,x=>x.qtd)+" itens","vendas","🛍️")}${kpi("Lucro das vendas",fmt(tot(v,lucroV)),MESES[idx(mesG)%12],"lucros","📈")}${kpi("Fornecedores",forns.length,"","forn","🚚")}${kpi("Cupons",cupons.length,"emitidos","cupons","🧾")}</div>`},
+  valor(){const est=emEstoque(),din=tot(caixas,c=>c.saldo),ce=tot(est,a=>a.custo),com=est.filter(a=>a.preco),ve=tot(com,a=>a.preco),sem=est.filter(a=>!a.preco),lp=tot(com,a=>a.preco-a.custo),alvo=din+ve+tot(sem,a=>a.custo);
+    return `<div class="vbox"><small>Hoje (estoque no custo + dinheiro)</small><b>${fmt(ce+din)}</b></div>
+    <div class="vbox alvo"><small>Onde o dinheiro vai chegar vendendo tudo</small><b>${fmt(alvo)}</b><small>Lucro esperado ${fmt(lp)}</small></div>
+    <div class="kpis">${kpi("Dinheiro em caixa",fmt(din),"","caixa")}${kpi("Dinheiro parado (custo)",fmt(ce),est.length+" no estoque","estoque")}${kpi("Estoque na venda",fmt(ve),"")}${kpi("Margem sobre o custo",tot(com,a=>a.custo)?Math.round(lp/tot(com,a=>a.custo)*100)+"%":"—","")}</div>
+    ${sem.length?`<div class="sub"><span>${sem.length} sem valor de venda (contam pelo custo)</span></div>`:""}<div class="sub"><span>Aparelho por aparelho</span></div>${est.map(cartaoAp).join("")||lista("","Estoque vazio")}`},
+  estoque(){const est=emEstoque();
+    return `<div class="kpis">${kpi("No estoque",est.length,"")}${kpi("Dinheiro parado",fmt(tot(est,a=>a.custo)),"")}</div><button class="acaoG" data-novo="ap">＋ Comprei um iPhone</button>
+    <input class="busca" id="busca" type="search" placeholder="Buscar modelo, cor, IMEI…" value="${esc(busca)}"><div class="chips">${["Todos","Lacrado","Seminovo"].map(f=>`<button data-filtro="${f}" class="${filtro==f?"on":""}">${f=="Todos"?f:f+"s"}</button>`).join("")}</div><div id="listaEst">${listaEstoque()}</div>`},
+  aparelho(){const a=aps.find(a=>a.id==sel);if(!a)return lista("","Aparelho não encontrado");
+    const p=a.venda||a.preco,lin=(r,v)=>v?`<p><span>${r}</span><b>${esc(v)}</b></p>`:"";
+    return `<div class="vbox"><small>${esc([a.cond,a.venda?"Vendido":"Em estoque"].filter(Boolean).join(" · "))}</small><b style="font-size:24px">${esc(titulo(a))}</b></div>
+    <div class="kpis">${kpi("Custo",fmt(a.custo),"")}${kpi(a.venda?"Vendido por":"Valor de venda",p?fmt(p):"informar","")}${kpi("Lucro",p?`<span class="pos">${fmt(p-a.custo-(a.gasto||0))}</span>`:"—","")}${kpi("Margem",p&&a.custo?Math.round((p-a.custo-(a.gasto||0))/a.custo*100)+"%":"—","")}</div>
+    <div class="ficha">${lin("Observação / IMEI",a.obs)}${lin("Fornecedor",a.forn&&nomeF(a.forn))}${lin("Comprado em",dBR(a.compra))}${lin("Vendido em",dBR(a.vendidoEm))}${lin("Cliente",a.cliente)}</div>
+    <button class="acaoG" data-acao="cupom" data-de="${esc(a.id)}">🧾 ${a.cupom?"Ver cupom":a.venda?"Gerar cupom":"Vender com cupom"}</button>
+    <button class="acaoG sec" data-acao="vender">${a.venda?"Editar venda":"Marcar como vendido sem cupom"}</button><button class="acaoG sec" data-acao="editar">Editar aparelho</button>`},
+  caixa(){return `<div class="vbox"><small>Total no Pix e em dinheiro</small><b>${fmt(tot(caixas,c=>c.saldo))}</b></div><button class="acaoG" data-novo="cx">＋ Nova conta ou dinheiro</button><div class="sub"><span>Toque para atualizar o saldo</span></div>`+
+    lista(caixas.map(c=>`<button class="it" data-cx="${esc(c.id)}"><i>💰</i><span>${esc(c.nome)}<small>atualizado em ${dBR(c.data)}</small></span><em>${fmt(c.saldo)}</em></button>`).join(""),"Nenhuma conta cadastrada")},
+  vendas(){const v=vendasDoMes();
+    return `<div class="kpis">${kpi("Itens vendidos",tot(v,x=>x.qtd),"")}${kpi("Total vendido",fmt(tot(v,x=>x.valor)),"")}</div><button class="acaoG" data-acao="cupom">🧾 Gerar cupom de venda</button>`+
+    lista(v.map(x=>`<button class="it" ${x.ap?`data-ver="${esc(x.ap)}"`:`data-cupom="${esc(x.cupom)}"`}><i>${x.ap?"📱":"🎧"}</i><span>${esc(x.nome)}<small>${esc([dBR(x.data),x.cliente,x.custo==null?"custo não informado":"lucro "+fmt(lucroV(x))].filter(Boolean).join(" · "))}</small></span><em>${fmt(x.valor)}</em></button>`).join(""),"Nenhuma venda neste mês")},
+  lucros(){const v=vendasDoMes(),g=gastosDoMes(mesG),lb=tot(v,lucroV),gt=soma(g),sc=v.filter(x=>x.custo==null).length;
+    return `<div class="vbox${lb-gt>0?" alvo":""}"><small>Resultado do mês (lucro − gastos)</small><b>${fmt(lb-gt)}</b></div><div class="kpis">${kpi("Vendas",fmt(tot(v,x=>x.valor)),"","vendas")}${kpi("Custo dos vendidos",fmt(tot(v,x=>x.custo)),sc?sc+" sem custo":"")}${kpi("Gastos das vendas",fmt(tot(v,x=>x.gasto)),"")}${kpi("Lucro das vendas",fmt(lb),"")}</div><div class="sub"><span>Gastos e dívidas da loja</span><span>${fmt(gt)}</span></div>`+
+    lista(g.map(x=>`<div class="it"><i>💳</i><span>${esc(x.desc)}<small>${esc([x.cartao,x.info].filter(Boolean).join(" · "))}</small></span><em>${fmt(x.valor)}</em></div>`).join(""),"Nenhum gasto neste mês")},
+  forn(){return `<button class="acaoG" data-novo="forn">＋ Cadastrar fornecedor</button>`+lista(forns.map(f=>{const l=aps.filter(a=>a.forn==f.id);
+    return `<button class="it" data-forn="${esc(f.id)}"><i>🚚</i><span>${esc(f.nome)}<small>${l.length} aparelho${l.length==1?"":"s"}${f.zap?" · "+esc(f.zap):""}</small></span><em>${fmt(tot(l,a=>a.custo))}</em></button>`}).join(""),"Nenhum fornecedor cadastrado")},
+  fornd(){const f=forns.find(f=>f.id==sel);if(!f)return lista("","Fornecedor não encontrado");const l=aps.filter(a=>a.forn==f.id);
+    return `<div class="vbox"><small>${esc(f.nome)}${f.zap?" · "+esc(f.zap):""}</small><b>${fmt(tot(l,a=>a.custo))}</b><small>comprado em ${l.length} aparelho${l.length==1?"":"s"}</small></div><button class="acaoG" data-novo="ap" data-de="${esc(f.id)}">＋ Comprei um iPhone deste fornecedor</button><button class="acaoG sec" data-ef="${esc(f.id)}">Editar fornecedor</button>`+
+    lista(l.map(a=>`<button class="it" data-ver="${esc(a.id)}"><i>📱</i><span>${esc(titulo(a))}<small>${esc([dBR(a.compra),a.venda?"vendido":"em estoque"].filter(Boolean).join(" · "))}</small></span><em>${fmt(a.custo)}</em></button>`).join(""),"Nenhum aparelho")},
+  cupons(){return `<button class="acaoG" data-acao="cupom">🧾 Novo cupom</button><button class="acaoG sec" data-ir="loja">Dados da loja no cupom</button>`+
+    lista(cupons.slice().sort((a,b)=>b.num-a.num).map(c=>`<button class="it" data-cupom="${esc(c.id)}"><i>🧾</i><span>${esc(c.cliente)}<small>nº ${c.num} · ${dBR(c.data)} · ${esc(c.itens.map(i=>i.desc).join(", "))}</small></span><em>${fmt(totalC(c))}</em></button>`).join(""),"Nenhum cupom emitido")},
+  pronto(){const c=cupomPronto;if(!c)return lista("","Cupom não encontrado");
+    return `<div class="vbox alvo"><small>Cupom nº ${c.num} · ${dBR(c.data)}</small><b>${fmt(totalC(c))}</b><small>${esc(c.cliente)}</small></div>
+    <div class="ficha">${c.itens.map(i=>`<p><span>${i.qtd}x ${esc(i.desc)}</span><b>${fmt(i.qtd*i.valor)}</b></p>`).join("")}</div>
+    <button class="acaoG" data-acao="enviar">Salvar ou enviar o PDF</button><button class="acaoG sec" data-acao="apagarCupom">Apagar cupom</button>`},
+  loja(){const d=dadosLoja(),c=(id,r,k)=>`<label for="${id}">${r}</label><input id="${id}" value="${esc(d[k])}">`;
+    return `<div class="bloco">${c("lNome","Nome da loja","nome")}${c("lCnpj","CNPJ","cnpj")}${c("lEnd","Endereço","end")}${c("lZap","WhatsApp","zap")}${c("lInsta","Instagram","insta")}</div><button class="acaoG" data-acao="salvarLoja">Salvar</button>`}
+};
 function renderG(){
-  document.querySelectorAll("[data-g2]").forEach(b=>b.classList.toggle("on",b.dataset.g2==abaG));
+  if(!TELAS[abaG]&&abaG!="cupom")abaG="home";
+  $("gTopo").hidden=abaG=="home";$("gTitulo").textContent=TITULOS[abaG];
+  $("telaCupom").hidden=abaG!="cupom";$("gestao").hidden=abaG=="cupom";
+  if(abaG=="cupom")return;
   if(!ok.g){$("gestao").innerHTML=`<div class="vazio">Carregando…</div>`;return}
-  const est=aps.filter(a=>!a.venda).sort((a,b)=>(b.compra||"").localeCompare(a.compra||"")),
-    vend=aps.filter(a=>a.venda&&(a.vendidoEm||"").startsWith(mesG)).sort((a,b)=>b.vendidoEm.localeCompare(a.vendidoEm));
-  const din=tot(caixas,c=>c.saldo),custoE=tot(est,a=>a.custo),vendaE=tot(est,a=>a.preco),semP=est.filter(a=>!a.preco).length;
-  $("valorEmp").innerHTML=`<button class="largo" id="abreValor"><small>Valor da empresa (estoque no custo + dinheiro)</small><b>${fmt(custoE+din)}</b><small>Estoque ${fmt(custoE)} · Dinheiro ${fmt(din)}</small><small>${verValor?"Toque para fechar ▲":"Toque para ver pelo valor de venda ▼"}</small></button>`+
-    (verValor?`<div class="largo"><small>Valor da empresa pelo preço de venda + dinheiro</small><b>${fmt(vendaE+din)}</b><small>Estoque na venda ${fmt(vendaE)} · Lucro esperado ${fmt(tot(est.filter(a=>a.preco),a=>a.preco-a.custo))}</small>${semP?`<small>Atenção: ${semP} sem valor de venda</small>`:""}</div><div class="lista" style="grid-column:1/-1">${est.map(a=>`<button class="it" data-a="${esc(a.id)}"><i>📱</i><span>${esc(titulo(a))}<small>${esc([a.obs,"custo "+fmt(a.custo)].filter(Boolean).join(" · "))}</small></span><em>${a.preco?fmt(a.preco):"informar venda"}</em></button>`).join("")}</div>`:"");
-  let h="";
-  if(abaG=="caixa")h=`<div class="cards"><div class="largo"><small>Total no Pix e em dinheiro</small><b>${fmt(tot(caixas,c=>c.saldo))}</b></div></div><button class="acaoG" data-novo="cx">＋ Nova conta ou dinheiro</button><div class="sub"><span>Toque para atualizar o saldo</span></div>`+
-    lista(caixas.map(c=>`<button class="it" data-cx="${esc(c.id)}"><i>💰</i><span>${esc(c.nome)}<small>atualizado em ${dBR(c.data)}</small></span><em>${fmt(c.saldo)}</em></button>`).join(""),"Nenhuma conta cadastrada");
-  if(abaG=="estoque")h=`<div class="cards"><div><small>Aparelhos em estoque</small><b>${est.length}</b></div><div><small>Dinheiro parado</small><b>${fmt(tot(est,a=>a.custo))}</b></div></div><button class="acaoG" data-novo="ap">＋ Comprei um iPhone</button><div class="sub"><span>Toque para vender ou editar</span></div>`+
-    lista(est.map(a=>linha(a,[a.obs,a.cond,nomeF(a.forn),a.compra&&dBR(a.compra)].filter(Boolean).join(" · "),a.custo)).join(""),"Nenhum aparelho no estoque");
-  if(abaG=="forn")h=`<button class="acaoG" data-novo="forn">＋ Cadastrar fornecedor</button>`+(forns.length?forns.map(f=>{const l=aps.filter(a=>a.forn==f.id),ab=aberto==f.id;
-      return `<div class="sub"></div><div class="lista"><button class="it" data-f="${esc(f.id)}"><i>🚚</i><span>${esc(f.nome)}<small>${l.length} aparelho${l.length==1?"":"s"}${f.zap?" · "+esc(f.zap):""}</small></span><em>${fmt(tot(l,a=>a.custo))}</em></button>`+
-        (ab?l.map(a=>linha(a,[dBR(a.compra),a.venda?"vendido":"em estoque"].join(" · "),a.custo)).join("")+`<button class="it" data-novo="ap" data-de="${esc(f.id)}"><i>＋</i><span>Comprei um iPhone deste fornecedor</span></button><button class="it" data-ef="${esc(f.id)}"><i>✏️</i><span>Editar fornecedor</span></button>`:"")+`</div>`}).join(""):`<div class="sub"></div>`+lista("","Nenhum fornecedor cadastrado"));
-  if(abaG=="vendas")h=`<div class="cards"><div><small>Vendidos no mês</small><b>${vend.length}</b></div><div><small>Total vendido</small><b>${fmt(tot(vend,a=>a.venda))}</b></div></div><div class="sub"><span>Para vender, toque no aparelho no Estoque</span></div>`+
-    lista(vend.map(a=>linha(a,[dBR(a.vendidoEm),a.cliente,"custo "+fmt(a.custo),"lucro "+fmt(lucro(a))].filter(Boolean).join(" · "),a.venda)).join(""),"Nenhuma venda neste mês");
-  if(abaG=="lucros"){const g=gastosDoMes(mesG),bruto=tot(vend,lucro),gt=soma(g);
-    h=`<div class="cards"><div class="largo"><small>Resultado do mês (lucro − gastos)</small><b>${fmt(bruto-gt)}</b></div><div><small>Vendas</small><b>${fmt(tot(vend,a=>a.venda))}</b></div><div><small>Custo dos vendidos</small><b>${fmt(tot(vend,a=>a.custo))}</b></div><div><small>Gastos das vendas</small><b>${fmt(tot(vend,a=>a.gasto))}</b></div><div><small>Lucro das vendas</small><b>${fmt(bruto)}</b></div></div><div class="sub"><span>Gastos e dívidas da loja</span><span>${fmt(gt)}</span></div>`+
-    lista(g.map(x=>`<div class="it"><i>💳</i><span>${esc(x.desc)}<small>${esc([x.cartao,x.info].filter(Boolean).join(" · "))}</small></span><em>${fmt(x.valor)}</em></div>`).join(""),"Nenhum gasto neste mês")}
-  $("gestao").innerHTML=h}
+  const f=document.activeElement;
+  if(f&&f.tagName=="INPUT"&&$("gestao").contains(f)){if(f.id=="busca")$("listaEst").innerHTML=listaEstoque();return}
+  $("gestao").innerHTML=TELAS[abaG]()}
+
+/* cupom de venda */
+const txtV=v=>v?v.toFixed(2).replace(".",","):"";
+const num=s=>lerValor(s)||0;
+const itemAp=a=>({ap:a.id,desc:titulo(a)+(a.cond?" ("+a.cond+")":""),qtd:1,valor:a.venda||a.preco||0,serie:a.obs||""});
+function abrirCupom(apId){if(!ok.g||!db)return aviso("Ainda conectando.");
+  const a=aps.find(x=>x.id==apId);
+  if(a&&a.cupom){const c=cupons.find(c=>c.id==a.cupom);if(c)return verCupom(c)}
+  $("telaCupom").reset();ci=a?[itemAp(a)]:[];$("cData").value=a?.vendidoEm||dia();$("cNome").value=a?.cliente||"";
+  itensCupom();ir("cupom")}
+function itensCupom(){
+  const livres=emEstoque().filter(a=>!ci.some(i=>i.ap==a.id));
+  $("cEstoque").innerHTML=`<option value="">${livres.length?"Escolher…":"Nenhum aparelho disponível"}</option>`+livres.map(a=>`<option value="${esc(a.id)}">${esc([titulo(a),a.cond,a.obs].filter(Boolean).join(" · "))}</option>`).join("");
+  $("cItens").innerHTML=ci.map((i,n)=>`<div class="item" data-n="${n}"><label>Item ${n+1}</label><input data-k="desc" value="${esc(i.desc)}" placeholder="Capinha, carregador, película…">
+    <div class="duo"><div><label>Quantidade</label><input data-k="qtd" type="number" min="1" value="${i.qtd}"></div><div><label>Valor de cada</label><input data-k="valor" inputmode="decimal" placeholder="0,00" value="${txtV(i.valor)}"></div></div>
+    <label>IMEI / nº de série</label><input data-k="serie" value="${esc(i.serie||"")}">
+    ${i.ap?"":`<label>Seu custo (não sai no cupom)</label><input data-k="custo" inputmode="decimal" placeholder="opcional" value="${txtV(i.custo)}">`}
+    <button type="button" class="x" data-tirar="${n}">Remover item</button></div>`).join("");
+  somaCupom()}
+const rascunho=()=>({itens:ci,desc:num($("cDesc").value),trocaValor:num($("cTrocaV").value)});
+function somaCupom(){$("cTotal").textContent=fmt(totalC(rascunho()))}
+function verCupom(c){cupomPronto=c;ir("pronto")}
+
+const limpo=s=>String(s??"").replace(/[^\x20-\x7E\xA0-\xFF\n]/g,"").trim();
+const reais=v=>limpo(fmt(v).replace(/\s/g," "));
+function fazerPDF(c){
+  const{jsPDF}=window.jspdf,L=80,M=5,U=L-2*M;
+  function desenhar(d){let y=0;
+    const txt=(t,o={})=>{d.setFont("helvetica",o.b?"bold":"normal");d.setFontSize(o.t||8);d.setTextColor(o.cor??20);
+      for(const l of d.splitTextToSize(limpo(t),U)){y+=(o.t||8)*.42;d.text(l,o.c?L/2:M,y,o.c?{align:"center"}:undefined)}};
+    const par=(a,b,o={})=>{d.setFont("helvetica",o.b?"bold":"normal");d.setFontSize(o.t||8);d.setTextColor(20);
+      const wb=d.getTextWidth(b),ls=d.splitTextToSize(limpo(a),U-wb-3);ls.forEach((l,n)=>{y+=(o.t||8)*.42;d.text(l,M,y);if(!n)d.text(b,L-M,y,{align:"right"})})};
+    const fio=()=>{y+=2.6;d.setDrawColor(170);d.setLineDashPattern([1,1],0);d.line(M,y,L-M,y);y+=1};
+    const s=c.loja;
+    d.setFillColor(0,0,0);d.rect(0,0,L,17,"F");y=4;txt(s.nome.toUpperCase(),{b:1,t:16,c:1,cor:255});y+=1;txt("Produtos Apple e acessórios",{t:7,c:1,cor:200});y=18;
+    if(s.cnpj)txt("CNPJ: "+s.cnpj,{c:1});if(s.end)txt(s.end,{c:1});txt([s.zap&&"WhatsApp "+s.zap,s.insta].filter(Boolean).join("  |  "),{c:1,t:7});
+    fio();txt("CUPOM DE VENDA Nº "+String(c.num).padStart(4,"0"),{b:1,t:10,c:1});txt("Data: "+dBR(c.data),{c:1});txt("Documento sem valor fiscal. Não substitui nota fiscal.",{t:6.5,c:1,cor:90});
+    fio();txt("CLIENTE",{b:1});txt(c.cliente);if(c.cpf)txt("CPF: "+c.cpf);if(c.fone)txt("Telefone: "+c.fone);if(c.end)txt("Endereço: "+c.end);
+    fio();txt("ITENS",{b:1});
+    for(const i of c.itens){y+=1;txt(i.desc,{b:1});if(i.serie)txt("IMEI/Série/Obs.: "+i.serie,{t:7,cor:70});par(i.qtd+" x "+reais(i.valor),reais(i.qtd*i.valor))}
+    fio();par("Subtotal",reais(bruto(c)));if(c.desc)par("Desconto","- "+reais(c.desc));if(c.trocaValor)par("Aparelho na troca","- "+reais(c.trocaValor));
+    y+=1;par("TOTAL A PAGAR",reais(totalC(c)),{b:1,t:11});y+=1;txt("Pagamento: "+c.pag+(c.pagObs?" - "+c.pagObs:""));if(c.troca)txt("Recebido na troca: "+c.troca);if(c.obs)txt("Observações: "+c.obs);
+    fio();txt("GARANTIA: "+c.garantia,{b:1});
+    txt("Garantia contra defeitos de funcionamento por "+c.garantia+", contados da entrega, incluída a garantia legal de 90 dias (Código de Defesa do Consumidor, art. 26, II).",{t:7});
+    txt("Não cobre danos causados por mau uso, como queda, tela quebrada, contato com líquido ou abertura por terceiros.",{t:7});
+    txt("Guarde este cupom para acionar a garantia.",{t:7});
+    txt("Declaro que conferi e recebi os itens acima.",{t:7});
+    y+=11;d.setLineDashPattern([],0);d.setDrawColor(60);d.line(M+4,y,L-M-4,y);txt(c.cliente,{c:1,t:7});
+    y+=10;d.line(M+4,y,L-M-4,y);txt(s.nome,{c:1,t:7});
+    y+=4;txt("Obrigado pela preferência!",{b:1,c:1});return y+6}
+  const novo=h=>new jsPDF({unit:"mm",format:[L,h],orientation:h>=L?"p":"l"});
+  const h=desenhar(novo(600)),d=novo(Math.max(h,L+1));desenhar(d);return d}
+async function enviarPDF(c){
+  if(!window.jspdf)return aviso("O gerador de PDF não carregou. Confira a internet e reabra o app.");
+  const nome="cupom-"+String(c.num).padStart(4,"0")+"-"+(c.cliente.normalize("NFD").replace(/[^A-Za-z0-9 ]/g,"").trim().replace(/\s+/g,"-")||"cliente")+".pdf";
+  const blob=fazerPDF(c).output("blob"),file=new File([blob],nome,{type:"application/pdf"});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){if(e.name=="AbortError")return}}
+  const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=nome;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
+const registro=(cartao,d,valor)=>{const{id,...r}=d;return{desc:JSON.stringify(r),valor,cartao,pessoa:"Bruno",cat:"Outros",mes:(d.data||dia()).slice(0,7),fixa:false,pAtual:1,pTotal:1}};
+const linhaAp=a=>{const{id,...d}=a;return{desc:JSON.stringify(d),valor:d.custo||0,cartao:"@EMP",pessoa:"Bruno",cat:"Outros",mes:(d.compra||dia()).slice(0,7),fixa:false,pAtual:1,pTotal:1}};
+let gravandoCupom=false;
+async function salvarCupom(c){
+  const vendidos=c.itens.filter(i=>i.ap).map(i=>{const a=aps.find(a=>a.id==i.ap);return a&&{...a,venda:Math.round(i.qtd*i.valor*fator(c)*100)/100,vendidoEm:a.vendidoEm||c.data,cliente:c.cliente,cupom:c.id,peloCupom:a.cupom==c.id?a.peloCupom:!a.venda}}).filter(Boolean);
+  try{await db.doc("lancamentos/"+c.id).set(registro("@CUPOM",c,totalC(c)));
+    for(const a of vendidos)await db.doc("lancamentos/"+a.id).set(linhaAp(a));aviso("Cupom salvo")}
+  catch(_){aviso("O PDF está pronto, mas não salvei no Google. Toque em Salvar ou enviar para tentar de novo.");c.pendente=true}}
+$("telaCupom").onsubmit=e=>{e.preventDefault();if(gravandoCupom)return;
+  if(!window.jspdf)return aviso("O gerador de PDF não carregou. Confira a internet e reabra o app.");
+  if(!$("cNome").value.trim())return aviso("Digite o nome do cliente.");
+  if(!ci.length)return aviso("Adicione pelo menos um item.");
+  if(ci.some(i=>!i.desc.trim()||!(i.valor>0)||!(i.qtd>0)))return aviso("Confira nome, quantidade e valor de cada item.");
+  const r=rascunho();if(r.desc+r.trocaValor>bruto(r)+.001)return aviso("Desconto e troca passam do valor dos itens.");
+  const v=i=>$(i).value.trim();
+  const c={id:novoId(),num:cupons.reduce((m,c)=>Math.max(m,c.num||0),0)+1,data:$("cData").value,cliente:v("cNome"),cpf:v("cCpf"),fone:v("cFone"),end:v("cEnd"),itens:ci.map(i=>({...i})),desc:r.desc,trocaValor:r.trocaValor,troca:v("cTroca"),pag:v("cPag"),pagObs:v("cPagObs"),garantia:v("cGar"),obs:v("cObs"),loja:dadosLoja()};
+  cupomPronto=c;abaG="pronto";render();scrollTo(0,0);
+  gravandoCupom=true;salvarCupom(c).finally(()=>gravandoCupom=false)};
+async function apagarCupom(botao){const c=cupomPronto;if(confirma!=="c"+c.id){confirma="c"+c.id;botao.textContent="Confirmar? Aparelhos vendidos por ele voltam ao estoque";return}
+  if(gravandoCupom)return aviso("Ainda salvando. Tente em instantes.");
+  try{for(const a of aps.filter(a=>a.cupom==c.id)){const{cupom,peloCupom,...r}=a;if(peloCupom){delete r.venda;delete r.vendidoEm;delete r.cliente;delete r.gasto}await db.doc("lancamentos/"+r.id).set(linhaAp(r))}
+    await db.doc("lancamentos/"+c.id).delete();cupomPronto=null;confirma=null;voltarG();aviso("Cupom apagado")}catch(_){aviso("Não consegui apagar.")}}
 const fecharG=()=>{$("fa").hidden=$("fv").hidden=$("ff").hidden=$("fd").hidden=true};
 const novoId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 async function gravar(tipo,obj,msg){const{id,...d}=obj;
@@ -303,7 +482,7 @@ function abrirAp(a,forn){if(!ok.g||!db)return aviso("Ainda conectando.");
 function abrirV(a){fecharG();edA=a;confirma=null;$("desfazer").textContent="Desfazer venda";$("desfazer").hidden=!a.venda;
   $("tituloV").textContent=(a.venda?"Venda: ":"Vender: ")+titulo(a);
   $("vPreco").value=a.venda?a.venda.toFixed(2).replace(".",","):a.preco?a.preco.toFixed(2).replace(".",","):"";$("vData").value=a.vendidoEm||dia();
-  $("vGasto").value=a.gasto?a.gasto.toFixed(2).replace(".",","):"";$("vCliente").value=a.cliente||"";$("fv").hidden=false}
+  $("cupomV").hidden=!a.venda;$("vGasto").value=a.gasto?a.gasto.toFixed(2).replace(".",","):"";$("vCliente").value=a.cliente||"";$("fv").hidden=false}
 function abrirF(f){if(!ok.g||!db)return aviso("Ainda conectando.");
   fecharG();edF=f||null;confirma=null;$("apagarF").textContent="Apagar";$("apagarF").hidden=!f;$("tituloF").textContent=f?"Editar fornecedor":"Novo fornecedor";
   $("fNome").value=f?.nome||"";$("fZap").value=f?.zap||"";$("ff").hidden=false}
@@ -319,17 +498,30 @@ $("formD").onsubmit=e=>{e.preventDefault();const t=$("dSaldo").value.trim(),sald
 $("apagarD").onclick=()=>apagarEmp(edD.id,$("apagarD"),"Conta apagada");
 $("formF").onsubmit=e=>{e.preventDefault();gravar("@FORN",{...edF,nome:$("fNome").value.trim(),zap:$("fZap").value.trim()})};
 $("desfazer").onclick=()=>{if(confirma!=="v"){confirma="v";$("desfazer").textContent="Confirmar?";return}
-  const{venda,vendidoEm,gasto,cliente,...a}=edA;gravar("@EMP",a,"Voltou para o estoque")};
+  const{venda,vendidoEm,gasto,cliente,cupom,peloCupom,...a}=edA;gravar("@EMP",a,"Voltou para o estoque")};
 $("editarAp").onclick=()=>abrirAp(edA);
 $("apagarA").onclick=()=>apagarEmp(edA.id,$("apagarA"),"Apagado");
 $("apagarF").onclick=()=>{if(aps.some(a=>a.forn==edF.id))return aviso("Esse fornecedor tem aparelhos cadastrados.");apagarEmp(edF.id,$("apagarF"),"Apagado")};
 document.querySelectorAll("[data-x]").forEach(b=>b.onclick=fecharG);
-document.querySelectorAll("[data-g2]").forEach(b=>b.onclick=()=>{abaG=b.dataset.g2;render()});
-$("valorEmp").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.id=="abreValor"){verValor=!verValor;renderG()}else abrirV(aps.find(a=>a.id==b.dataset.a))};
+$("gVoltar").onclick=()=>voltarG();
 $("gestao").onclick=e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
-  if(d.novo=="ap")abrirAp(null,d.de);else if(d.novo=="forn")abrirF();else if(d.novo=="cx")abrirD();else if(d.cx)abrirD(caixas.find(c=>c.id==d.cx));
-  else if(d.ef)abrirF(forns.find(f=>f.id==d.ef));else if(d.f){aberto=aberto==d.f?null:d.f;renderG()}
-  else if(d.a)abrirV(aps.find(a=>a.id==d.a))};
+  if(d.ir)ir(d.ir);else if(d.ver)ir("aparelho",d.ver);else if(d.forn)ir("fornd",d.forn);
+  else if(d.filtro){filtro=d.filtro;renderG()}
+  else if(d.novo=="ap")abrirAp(null,d.de);else if(d.novo=="forn")abrirF();else if(d.novo=="cx")abrirD();else if(d.cx)abrirD(caixas.find(c=>c.id==d.cx));
+  else if(d.ef)abrirF(forns.find(f=>f.id==d.ef));else if(d.cupom)verCupom(cupons.find(c=>c.id==d.cupom));
+  else if(d.acao=="cupom")abrirCupom(d.de);else if(d.acao=="vender")abrirV(aps.find(a=>a.id==sel));else if(d.acao=="editar")abrirAp(aps.find(a=>a.id==sel));
+  else if(d.acao=="enviar"){const c=cupomPronto;enviarPDF(c);if(c.pendente){delete c.pendente;salvarCupom(c)}}
+  else if(d.acao=="apagarCupom")apagarCupom(b);
+  else if(d.acao=="salvarLoja"){const v=i=>$(i).value.trim(),n={nome:v("lNome")||LOJA0.nome,cnpj:v("lCnpj"),end:v("lEnd"),zap:v("lZap"),insta:v("lInsta")};
+    db.doc("lancamentos/loja").set(registro("@LOJA",n,0)).then(()=>{aviso("Salvo");voltarG()},()=>aviso("Não consegui salvar. Tente de novo."))}};
+$("gestao").oninput=e=>{if(e.target.id=="busca"){busca=e.target.value;$("listaEst").innerHTML=listaEstoque()}};
+$("cupomV").onclick=()=>{const id=edA.id;fecharG();abrirCupom(id)};
+$("cAvulso").onclick=()=>{ci.push({desc:"",qtd:1,valor:0,serie:""});itensCupom()};
+$("cEstoque").onchange=()=>{const a=aps.find(a=>a.id==$("cEstoque").value);if(a){ci.push(itemAp(a));itensCupom()}};
+$("cItens").oninput=e=>{const k=e.target.dataset.k,box=e.target.closest("[data-n]");if(!k||!box)return;const i=ci[box.dataset.n],v=e.target.value;
+  i[k]=k=="valor"||k=="custo"?num(v):k=="qtd"?Math.max(0,parseInt(v)||0):v;somaCupom()};
+$("cItens").onclick=e=>{const b=e.target.closest("[data-tirar]");if(b){ci.splice(+b.dataset.tirar,1);itensCupom()}};
+$("cDesc").oninput=$("cTrocaV").oninput=somaCupom;
 function aviso(t){const e=$("toast");e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(()=>e.hidden=true,3000)}
 function abrirG(x){if(!db||!ok.g)return aviso("Ainda conectando. Tente em alguns segundos.");
   edG=x||null;armado=null;$("apagarG").textContent="Apagar";$("apagarG").hidden=!x;
@@ -359,7 +551,7 @@ $("formC").onsubmit=async e=>{e.preventDefault();const c=cartoes.find(c=>c.nome=
 document.querySelectorAll("[data-fechar]").forEach(b=>b.onclick=()=>{$("fg").hidden=$("fc").hidden=$("ft").hidden=true});
 $("fixa").onchange=()=>$("parcBox").hidden=$("fixa").checked;
 $("novo").onclick=()=>abrirG();
-document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{conta=b.dataset.c;banco=null;render()});
+document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{conta=b.dataset.c;banco=null;abaG="home";pilha=[];render()});
 $("conta").onchange=()=>{$("boxPessoa").hidden=$("conta").value=="PJ";listaBancos($("conta").value)};
 document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{sub=b.dataset.s;render()});
 $("grade").onclick=e=>{const b=e.target.closest("[data-b]");if(b){banco=b.dataset.b;render();scrollTo(0,0)}};
@@ -370,7 +562,7 @@ $("familia").onclick=async e=>{const b=e.target.closest("[data-p]");if(!b)return
 const andar=n=>{if(aba=="gestao")mesG=ym(idx(mesG)+n);else mes=ym(idx(mes)+n);render()};
 $("ant").onclick=()=>andar(-1);$("prox").onclick=()=>andar(1);
 document.querySelectorAll("nav [data-t]").forEach(b=>b.onclick=()=>{
-  document.querySelectorAll("nav [data-t]").forEach(o=>o.classList.toggle("on",o==b));aba=b.dataset.t;banco=null;render()});
+  document.querySelectorAll("nav [data-t]").forEach(o=>o.classList.toggle("on",o==b));aba=b.dataset.t;banco=null;abaG="home";pilha=[];render()});
 const hoje=new Date();mesG=ym(hoje.getFullYear()*12+hoje.getMonth());mes=ym(Math.max(hoje.getFullYear()*12+hoje.getMonth(),idx("2027-01")));
 render();
 const K="minhas-financas";
@@ -378,9 +570,10 @@ let cfg=null;try{cfg=JSON.parse(localStorage.getItem(K))}catch(_){}
 async function api(c,acao,extra){
   const r=await fetch(c.url,{method:"POST",body:JSON.stringify({senha:c.senha,acao,...extra})});
   const j=await r.json();if(!j.ok)throw new Error(j.erro||"erro");return j}
-function aplicar(j){itens=[];aps=[];forns=[];caixas=[];
+function aplicar(j){itens=[];aps=[];forns=[];caixas=[];cupons=[];loja={};
   for(const x of j.lancamentos){
-    if(x.cartao=="@EMP"||x.cartao=="@FORN"||x.cartao=="@CAIXA"){let d;try{d=JSON.parse(x.desc)}catch(_){continue}(x.cartao=="@EMP"?aps:x.cartao=="@CAIXA"?caixas:forns).push({...d,id:x.id})}
+    if(x.cartao=="@CUPOM"||x.cartao=="@LOJA"){try{const d={...JSON.parse(x.desc),id:x.id};if(x.cartao=="@LOJA")loja=d;else cupons.push(d)}catch(_){}}
+    else if(x.cartao=="@EMP"||x.cartao=="@FORN"||x.cartao=="@CAIXA"){let d;try{d=JSON.parse(x.desc)}catch(_){continue}(x.cartao=="@EMP"?aps:x.cartao=="@CAIXA"?caixas:forns).push({...d,id:x.id})}
     else itens.push({...x,conta:x.cartao.endsWith("|PJ")?"PJ":"PF",cartao:x.cartao.replace(/\|PJ$/,"")})}
   cartoes=j.cartoes;ok.g=ok.c=true;render()}
 async function carregar(){if(!cfg)return;try{aplicar(await api(cfg,"ler"))}catch(e){aviso(e.message=="senha"?"Senha errada.":"Sem conexão com o Google. Tente de novo.");if(e.message=="senha")$("fl").hidden=false}}

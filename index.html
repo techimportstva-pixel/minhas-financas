@@ -65,6 +65,18 @@ body.pj .hero{background:linear-gradient(135deg,#000 15%,#0f6e80 70%,#2a9bb5);bo
 .kpi b{display:block;font-size:18px;font-variant-numeric:tabular-nums}
 .kpi i{font-style:normal;font-size:22px;display:block;margin-bottom:4px}
 .pos{color:#16a34a}
+.gtopo h2{flex:1;min-width:0}
+.gtopo button.ini{width:auto;padding:0 14px;font-size:14px;font-weight:700}
+.gcard{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:0;background:var(--card);border-radius:20px;padding:18px 16px;margin-bottom:10px}
+.gcard i{font-style:normal;font-size:30px}
+.gcard span{flex:1;min-width:0}
+.gcard b{display:block;font-size:18px}
+.gcard small{display:block;color:var(--mut);font-size:12px}
+.gcard em{font-style:normal;font-size:24px;color:var(--mut)}
+em.zero{color:var(--bad)}
+.passo{display:flex;gap:8px}
+.passo input{flex:1;min-width:0;text-align:center}
+.passo button{width:52px;flex:none;border:1px solid var(--line);background:var(--bg);border-radius:12px;font-size:22px}
 .acaoG{display:block;width:100%;margin:0 0 10px;padding:15px;border-radius:16px;border:0;background:var(--ac);color:#fff;font-weight:700}
 .acaoG.sec{background:var(--card);color:var(--tx)}
 .busca{width:100%;padding:13px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card)}
@@ -135,7 +147,7 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)
     <div id="detalhe"></div>
   </section>
   <section id="t-gestao" hidden>
-    <div class="gtopo" id="gTopo"><button id="gVoltar" aria-label="Voltar">‹</button><h2 id="gTitulo"></h2></div>
+    <div class="gtopo" id="gTopo"><button id="gVoltar" aria-label="Voltar">‹</button><h2 id="gTitulo"></h2><button type="button" id="gInicio" class="ini">⌂ Início</button></div>
     <div id="gestao"></div>
     <form id="telaCupom" hidden autocomplete="off">
       <div class="bloco"><label for="cNome">Nome do cliente *</label><input id="cNome" required>
@@ -143,6 +155,7 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)
         <label for="cEnd">Endereço</label><input id="cEnd" placeholder="Rua, número, bairro, cidade">
         <label for="cData">Data da venda</label><input id="cData" type="date" required></div>
       <div class="bloco"><label for="cEstoque">Adicionar aparelho do estoque</label><select id="cEstoque"></select>
+        <label for="cAcess">Adicionar acessório do estoque</label><select id="cAcess"></select>
         <div id="cItens"></div>
         <label></label><button type="button" class="acaoG sec" id="cAvulso" style="border:1px dashed var(--mut);margin:0">＋ Acessório ou outro item</button></div>
       <div class="bloco"><div class="duo"><div><label for="cDesc">Desconto</label><input id="cDesc" inputmode="decimal" placeholder="0,00"></div><div><label for="cPag">Pagamento</label><select id="cPag"><option>Pix</option><option>Dinheiro</option><option>Cartão de débito</option><option>Cartão de crédito</option><option>Mais de uma forma</option></select></div></div>
@@ -245,6 +258,16 @@ nav .mais{background:var(--ac);color:#fff;border-radius:24px;padding:13px 22px;f
   <label for="fZap">WhatsApp (opcional)</label><input id="fZap" inputmode="tel">
   <div class="acoes"><button type="button" class="del" id="apagarF">Apagar</button><button type="button" data-x>Cancelar</button><button class="ok">Salvar</button></div>
 </form></div>
+<div class="fundo" id="fx" hidden><form class="folha" id="formX">
+  <h3 id="tituloX"></h3>
+  <label for="xGrupo">Parte</label><select id="xGrupo"><option>Capas</option><option>Películas</option><option>Cabos</option><option>Fontes</option><option>Outros</option></select>
+  <label for="xNome">Nome ou modelo de iPhone</label><input id="xNome" required>
+  <label for="xDet">Tipo ou detalhe</label><input id="xDet" placeholder="Transparente, Silicone…">
+  <label for="xQtd">Quantidade (em branco = falta contar)</label><div class="passo"><button type="button" id="xMenos">−</button><input id="xQtd" type="number" min="0" inputmode="numeric"><button type="button" id="xMais">＋</button></div>
+  <label for="xCusto">Custo de cada</label><input id="xCusto" inputmode="decimal" placeholder="0,00">
+  <label for="xPreco">Venda de cada</label><input id="xPreco" inputmode="decimal" placeholder="0,00">
+  <div class="acoes"><button type="button" class="del" id="apagarX">Apagar</button><button type="button" data-x>Cancelar</button><button class="ok">Salvar</button></div>
+</form></div>
 <div id="toast" hidden></div>
 <script>
 const $=i=>document.getElementById(i);
@@ -304,7 +327,7 @@ function render(){
       return `<div class="sub"><span>${pj?"Gastos da loja":p=="Bruno"?"Meus gastos":esc(quem(p))}</span><span>${fmt(soma(g))}</span></div><div class="lista">`+g.map(x=>`<button class="it" data-g="${esc(x.id)}"><i>${Object.keys(CATS).find(k=>CATS[k]==x.cat)||"📦"}</i><span>${esc(x.desc)}<small>${esc([x.cat,x.info].filter(Boolean).join(" · "))}</small></span><em>${fmt(x.valor)}</em></button>`).join("")+`</div>`}).join(""):`<div class="sub"></div><div class="lista"><div class="vazio">Nenhum gasto neste banco em ${esc(mesTxt())}</div></div>`}
   $("familia").innerHTML=ok.g?["Bruno","Pai","Mãe","Irmão"].map(p=>`<div class="pess"><div class="l"><b>${p=="Bruno"?"Minhas contas":quem(p)}</b><b>${de(p)}</b></div><pre>${esc(textoDe(p))}</pre><button data-p="${p}">Copiar para mandar</button></div>`).join(""):`<div class="vazio">Carregando…</div>`;
 }
-let aps=[],forns=[],caixas=[],edD=null,abaG="home",pilha=[],sel=null,filtro="Todos",busca="",cupons=[],loja={},ci=[],cupomPronto=null,mesG,aberto=null,edA=null,edF=null,confirma=null;
+let aps=[],forns=[],caixas=[],edD=null,abaG="home",pilha=[],sel=null,filtro="Todos",busca="",cupons=[],loja={},ci=[],cupomPronto=null,acs=[],buscaAc="",filtroAc="Todas",mesG,aberto=null,edA=null,edF=null,confirma=null;
 const dia=()=>{const d=new Date();return ym(d.getFullYear()*12+d.getMonth())+"-"+String(d.getDate()).padStart(2,"0")};
 const dBR=s=>s?s.split("-").reverse().join("/"):"";
 const nomeF=id=>(forns.find(f=>f.id==id)||{}).nome||"Sem fornecedor";
@@ -314,13 +337,23 @@ const lucro=a=>a.venda-a.custo-(a.gasto||0);
 const linha=(a,sub,val)=>`<button class="it" data-a="${esc(a.id)}"><i>📱</i><span>${esc(titulo(a))}<small>${esc(sub)}</small></span><em>${val?fmt(val):"informar custo"}</em></button>`;
 const lista=(h,vazio)=>`<div class="lista">${h||`<div class="vazio">${vazio}</div>`}</div>`;
 function gastosDoMes(m){const c=conta,v=mes;conta="PJ";mes=m;const r=doMes();conta=c;mes=v;return r}
-const TITULOS={home:"Gestão da Empresa",valor:"Valor da empresa",estoque:"Estoque",aparelho:"Aparelho",caixa:"Dinheiro da empresa",vendas:"Vendas",lucros:"Lucros e gastos",forn:"Fornecedores",fornd:"Fornecedor",cupons:"Cupons de venda",cupom:"Novo cupom",pronto:"Cupom gerado",loja:"Dados da loja"};
+const TITULOS={home:"Gestão da Empresa",valor:"Valor da empresa",estoque:"Estoque",iphones:"iPhones",acess:"Acessórios",grupo:"Acessórios",aparelho:"Aparelho",caixa:"Dinheiro da empresa",vendas:"Vendas",lucros:"Lucros e gastos",forn:"Fornecedores",fornd:"Fornecedor",cupons:"Cupons de venda",cupom:"Novo cupom",pronto:"Cupom gerado",loja:"Dados da loja"};
 const LOJA0={nome:"Tech Imports",cnpj:"",end:"Taiúva - SP",zap:"(16) 99382-5107",insta:"@tech_importstva"};
 const dadosLoja=()=>({...LOJA0,...loja});
 function ir(t,id){pilha.push({t:abaG,id:sel,y:scrollY});abaG=t;sel=id||null;render();scrollTo(0,0)}
 function voltarG(){const a=pilha.pop()||{t:"home"};abaG=a.t;sel=a.id||null;render();scrollTo(0,a.y||0)}
 const kpi=(rot,val,extra,tela,ico)=>`<${tela?"button":"div"} class="kpi"${tela?` data-ir="${tela}"`:""}>${ico?`<i>${ico}</i>`:""}<small>${rot}</small><b>${val}</b>${extra?`<small>${extra}</small>`:""}</${tela?"button":"div"}>`;
 const emEstoque=()=>aps.filter(a=>!a.venda).sort((a,b)=>titulo(a).localeCompare(titulo(b),"pt-BR",{numeric:true}));
+const GRUPOS={"Capas":["📱","Capa"],"Películas":["🛡️","Película"],"Cabos":["🔌","Cabo"],"Fontes":["⚡","Fonte"],"Outros":["🎧",""]};
+const somaAc=l=>({u:tot(l,a=>a.qtd),c:tot(l,a=>(a.qtd||0)*(a.custo||0)),v:tot(l,a=>(a.qtd||0)*(a.preco||0)),falta:l.filter(a=>a.qtd==null).length});
+const doGrupo=n=>acs.filter(a=>a.grupo==n).sort((a,b)=>(a.nome+" "+(a.det||"")).localeCompare(b.nome+" "+(b.det||""),"pt-BR",{numeric:true}));
+const gcard=(ico,nome,l1,l2,attr)=>`<button class="gcard" ${attr}><i>${ico}</i><span><b>${nome}</b><small>${l1}</small><small>${l2}</small></span><em>›</em></button>`;
+const nomeAc=a=>{const p=(GRUPOS[a.grupo]||GRUPOS.Outros)[1];return [p&&!a.nome.toLowerCase().startsWith(p.toLowerCase())?p:"",a.nome,a.det].filter(Boolean).join(" ")};
+const itemAc=a=>({ac:a.id,desc:nomeAc(a),qtd:1,valor:a.preco||0,custo:a.custo||0,serie:""});
+const porAc=itens=>{const m={};for(const i of itens)if(i.ac&&i.baixa)m[i.ac]=(m[i.ac]||0)+i.baixa;return m};
+function listaAc(){const t=buscaAc.trim().toLowerCase(),
+  l=doGrupo(sel).filter(a=>(filtroAc=="Todas"||a.det==filtroAc)&&(!t||[a.nome,a.det].join(" ").toLowerCase().includes(t)));
+  return lista(l.map(a=>`<button class="it" data-ac="${esc(a.id)}"><i>${GRUPOS[sel][0]}</i><span>${esc(a.nome)}<small>${esc([a.det,a.preco?"venda "+fmt(a.preco):"sem preço",a.custo?"custo "+fmt(a.custo):"sem custo"].filter(Boolean).join(" · "))}</small></span><em class="${a.qtd===0?"zero":""}">${a.qtd==null?"contar":a.qtd+" un"}</em></button>`).join(""),"Nenhum item")}
 const bruto=c=>tot(c.itens,i=>i.qtd*i.valor);
 const fator=c=>{const b=bruto(c);return b?(b-(c.desc||0))/b:1};
 const totalC=c=>Math.max(0,Math.round((bruto(c)-(c.desc||0)-(c.trocaValor||0))*100)/100);
@@ -337,16 +370,26 @@ function listaEstoque(){
   const g=[...new Set(l.map(a=>a.modelo))];
   return g.map(m=>{const x=l.filter(a=>a.modelo==m);return `<div class="sub"><span>${esc(m)} · ${x.length}</span><span>${fmt(tot(x,a=>a.custo))}</span></div>`+x.map(cartaoAp).join("")}).join("")||lista("","Nenhum aparelho encontrado")}
 const TELAS={
-  home(){const est=emEstoque(),din=tot(caixas,c=>c.saldo),ce=tot(est,a=>a.custo),v=vendasDoMes();
+  home(){const est=emEstoque(),din=tot(caixas,c=>c.saldo),ac=somaAc(acs),ce=tot(est,a=>a.custo)+ac.c,v=vendasDoMes();
     return `<button class="vbox" data-ir="valor"><small>Valor da empresa hoje</small><b>${fmt(ce+din)}</b><small>Estoque no custo ${fmt(ce)} + dinheiro ${fmt(din)}</small><small>Toque para ver onde o dinheiro vai chegar ›</small></button>
     <button class="acaoG" data-acao="cupom">🧾 Gerar cupom de venda</button><button class="acaoG sec" data-novo="ap">＋ Comprei um iPhone</button>
-    <div class="kpis">${kpi("Estoque",est.length+(est.length==1?" aparelho":" aparelhos"),fmt(ce),"estoque","📱")}${kpi("Dinheiro",fmt(din),"Pix e espécie","caixa","💰")}${kpi("Vendas do mês",fmt(tot(v,x=>x.valor)),tot(v,x=>x.qtd)+" itens","vendas","🛍️")}${kpi("Lucro das vendas",fmt(tot(v,lucroV)),MESES[idx(mesG)%12],"lucros","📈")}${kpi("Fornecedores",forns.length,"","forn","🚚")}${kpi("Cupons",cupons.length,"emitidos","cupons","🧾")}</div>`},
-  valor(){const est=emEstoque(),din=tot(caixas,c=>c.saldo),ce=tot(est,a=>a.custo),com=est.filter(a=>a.preco),ve=tot(com,a=>a.preco),sem=est.filter(a=>!a.preco),lp=tot(com,a=>a.preco-a.custo),alvo=din+ve+tot(sem,a=>a.custo);
-    return `<div class="vbox"><small>Hoje (estoque no custo + dinheiro)</small><b>${fmt(ce+din)}</b></div>
-    <div class="vbox alvo"><small>Onde o dinheiro vai chegar vendendo tudo</small><b>${fmt(alvo)}</b><small>Lucro esperado ${fmt(lp)}</small></div>
-    <div class="kpis">${kpi("Dinheiro em caixa",fmt(din),"","caixa")}${kpi("Dinheiro parado (custo)",fmt(ce),est.length+" no estoque","estoque")}${kpi("Estoque na venda",fmt(ve),"")}${kpi("Margem sobre o custo",tot(com,a=>a.custo)?Math.round(lp/tot(com,a=>a.custo)*100)+"%":"—","")}</div>
+    <div class="kpis">${kpi("Estoque",est.length+(est.length==1?" iPhone":" iPhones"),ac.u+" acessórios","estoque","📦")}${kpi("Dinheiro",fmt(din),"Pix e espécie","caixa","💰")}${kpi("Vendas do mês",fmt(tot(v,x=>x.valor)),tot(v,x=>x.qtd)+" itens","vendas","🛍️")}${kpi("Lucro das vendas",fmt(tot(v,lucroV)),MESES[idx(mesG)%12],"lucros","📈")}${kpi("Fornecedores",forns.length,"","forn","🚚")}${kpi("Cupons",cupons.length,"emitidos","cupons","🧾")}</div>`},
+  valor(){const est=emEstoque(),din=tot(caixas,c=>c.saldo),ac=somaAc(acs),ce=tot(est,a=>a.custo),com=est.filter(a=>a.preco),ve=tot(com,a=>a.preco),sem=est.filter(a=>!a.preco),lp=tot(com,a=>a.preco-a.custo),alvo=din+ve+tot(sem,a=>a.custo)+ac.v;
+    return `<div class="vbox"><small>Hoje (estoque no custo + dinheiro)</small><b>${fmt(ce+ac.c+din)}</b></div>
+    <div class="vbox alvo"><small>Onde o dinheiro vai chegar vendendo tudo</small><b>${fmt(alvo)}</b><small>Lucro esperado ${fmt(lp+ac.v-ac.c)}</small></div>
+    <div class="kpis">${kpi("Dinheiro em caixa",fmt(din),"","caixa")}${kpi("iPhones parados (custo)",fmt(ce),est.length+" no estoque","iphones")}${kpi("Acessórios (custo)",fmt(ac.c),ac.u+" unidades","acess")}${kpi("iPhones na venda",fmt(ve),"")}${kpi("Acessórios na venda",fmt(ac.v),"")}</div>
     ${sem.length?`<div class="sub"><span>${sem.length} sem valor de venda (contam pelo custo)</span></div>`:""}<div class="sub"><span>Aparelho por aparelho</span></div>${est.map(cartaoAp).join("")||lista("","Estoque vazio")}`},
-  estoque(){const est=emEstoque();
+  estoque(){const est=emEstoque(),ac=somaAc(acs),ci=tot(est,a=>a.custo);
+    return `<div class="vbox"><small>Dinheiro parado em estoque (custo)</small><b>${fmt(ci+ac.c)}</b></div>`+
+    gcard("📱","iPhones",est.length+(est.length==1?" aparelho":" aparelhos"),"custo "+fmt(ci),'data-ir="iphones"')+
+    gcard("🎧","Acessórios",ac.u+" unidades",ac.falta?ac.falta+" item sem contagem":"custo "+fmt(ac.c),'data-ir="acess"')},
+  acess(){const ac=somaAc(acs);
+    return `<div class="kpis">${kpi("Unidades",ac.u,"")}${kpi("Custo parado",fmt(ac.c),"")}</div>`+
+    Object.keys(GRUPOS).map(n=>{const s=somaAc(doGrupo(n));return gcard(GRUPOS[n][0],n,s.u+" unidades"+(s.falta?" · falta contar":""),"custo "+fmt(s.c)+" · venda "+fmt(s.v),`data-grupo="${n}"`)}).join("")},
+  grupo(){const s=somaAc(doGrupo(sel));
+    return `<div class="kpis">${kpi("Unidades",s.u,s.falta?"falta contar "+s.falta:"")}${kpi("Custo parado",fmt(s.c),"")}</div><button class="acaoG" data-novo="ac">＋ Novo item em ${esc(sel)}</button>
+    <input class="busca" id="buscaAc" type="search" placeholder="${sel=="Capas"||sel=="Películas"?"Qual iPhone? Ex.: 13 Pro":"Buscar…"}" value="${esc(buscaAc)}">${sel=="Capas"?`<div class="chips">${["Todas","Transparente","Silicone"].map(f=>`<button data-fac="${f}" class="${filtroAc==f?"on":""}">${f}</button>`).join("")}</div>`:`<div style="height:10px"></div>`}<div id="listaAc">${listaAc()}</div>`},
+  iphones(){const est=emEstoque();
     return `<div class="kpis">${kpi("No estoque",est.length,"")}${kpi("Dinheiro parado",fmt(tot(est,a=>a.custo)),"")}</div><button class="acaoG" data-novo="ap">＋ Comprei um iPhone</button>
     <input class="busca" id="busca" type="search" placeholder="Buscar modelo, cor, IMEI…" value="${esc(busca)}"><div class="chips">${["Todos","Lacrado","Seminovo"].map(f=>`<button data-filtro="${f}" class="${filtro==f?"on":""}">${f=="Todos"?f:f+"s"}</button>`).join("")}</div><div id="listaEst">${listaEstoque()}</div>`},
   aparelho(){const a=aps.find(a=>a.id==sel);if(!a)return lista("","Aparelho não encontrado");
@@ -380,12 +423,12 @@ const TELAS={
 };
 function renderG(){
   if(!TELAS[abaG]&&abaG!="cupom")abaG="home";
-  $("gTopo").hidden=abaG=="home";$("gTitulo").textContent=TITULOS[abaG];
+  $("gTopo").hidden=abaG=="home";$("gTitulo").textContent=abaG=="grupo"?sel:TITULOS[abaG];
   $("telaCupom").hidden=abaG!="cupom";$("gestao").hidden=abaG=="cupom";
   if(abaG=="cupom")return;
   if(!ok.g){$("gestao").innerHTML=`<div class="vazio">Carregando…</div>`;return}
   const f=document.activeElement;
-  if(f&&f.tagName=="INPUT"&&$("gestao").contains(f)){if(f.id=="busca")$("listaEst").innerHTML=listaEstoque();return}
+  if(f&&f.tagName=="INPUT"&&$("gestao").contains(f)){if(f.id=="busca")$("listaEst").innerHTML=listaEstoque();if(f.id=="buscaAc")$("listaAc").innerHTML=listaAc();return}
   $("gestao").innerHTML=TELAS[abaG]()}
 
 /* cupom de venda */
@@ -405,6 +448,7 @@ function itensCupom(){
     <label>IMEI / nº de série</label><input data-k="serie" value="${esc(i.serie||"")}">
     ${i.ap?"":`<label>Seu custo (não sai no cupom)</label><input data-k="custo" inputmode="decimal" placeholder="opcional" value="${txtV(i.custo)}">`}
     <button type="button" class="x" data-tirar="${n}">Remover item</button></div>`).join("");
+  $("cAcess").innerHTML=`<option value="">${acs.length?"Escolher…":"Nenhum acessório cadastrado"}</option>`+Object.keys(GRUPOS).map(n=>{const l=doGrupo(n).filter(a=>a.qtd!==0);return l.length?`<optgroup label="${n}">`+l.map(a=>`<option value="${esc(a.id)}">${esc(nomeAc(a)+(a.qtd==null?"":" ("+a.qtd+" un)"))}</option>`).join("")+`</optgroup>`:""}).join("");
   somaCupom()}
 const rascunho=()=>({itens:ci,desc:num($("cDesc").value),trocaValor:num($("cTrocaV").value)});
 function somaCupom(){$("cTotal").textContent=fmt(totalC(rascunho()))}
@@ -445,13 +489,16 @@ async function enviarPDF(c){
   const blob=fazerPDF(c).output("blob"),file=new File([blob],nome,{type:"application/pdf"});
   if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){if(e.name=="AbortError")return}}
   const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=nome;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
+const linhaAc=a=>{const{id,...d}=a;return{desc:JSON.stringify(d),valor:d.custo||0,cartao:"@ACES",pessoa:"Bruno",cat:"Outros",mes:dia().slice(0,7),fixa:false,pAtual:1,pTotal:1}};
 const registro=(cartao,d,valor)=>{const{id,...r}=d;return{desc:JSON.stringify(r),valor,cartao,pessoa:"Bruno",cat:"Outros",mes:(d.data||dia()).slice(0,7),fixa:false,pAtual:1,pTotal:1}};
 const linhaAp=a=>{const{id,...d}=a;return{desc:JSON.stringify(d),valor:d.custo||0,cartao:"@EMP",pessoa:"Bruno",cat:"Outros",mes:(d.compra||dia()).slice(0,7),fixa:false,pAtual:1,pTotal:1}};
 let gravandoCupom=false;
 async function salvarCupom(c){
   const vendidos=c.itens.filter(i=>i.ap).map(i=>{const a=aps.find(a=>a.id==i.ap);return a&&{...a,venda:Math.round(i.qtd*i.valor*fator(c)*100)/100,vendidoEm:a.vendidoEm||c.data,cliente:c.cliente,cupom:c.id,peloCupom:a.cupom==c.id?a.peloCupom:!a.venda}}).filter(Boolean);
+  c.feito=c.feito||{};const aces=Object.entries(porAc(c.itens)).filter(([id])=>!c.feito[id]).map(([id,n])=>{const a=acs.find(a=>a.id==id);return a&&a.qtd!=null&&{...a,qtd:Math.max(0,a.qtd-n)}}).filter(Boolean);
   try{await db.doc("lancamentos/"+c.id).set(registro("@CUPOM",c,totalC(c)));
-    for(const a of vendidos)await db.doc("lancamentos/"+a.id).set(linhaAp(a));aviso("Cupom salvo")}
+    for(const a of vendidos)await db.doc("lancamentos/"+a.id).set(linhaAp(a));
+    for(const a of aces){await db.doc("lancamentos/"+a.id).set(linhaAc(a));c.feito[a.id]=1}aviso("Cupom salvo")}
   catch(_){aviso("O PDF está pronto, mas não salvei no Google. Toque em Salvar ou enviar para tentar de novo.");c.pendente=true}}
 $("telaCupom").onsubmit=e=>{e.preventDefault();if(gravandoCupom)return;
   if(!window.jspdf)return aviso("O gerador de PDF não carregou. Confira a internet e reabra o app.");
@@ -461,13 +508,15 @@ $("telaCupom").onsubmit=e=>{e.preventDefault();if(gravandoCupom)return;
   const r=rascunho();if(r.desc+r.trocaValor>bruto(r)+.001)return aviso("Desconto e troca passam do valor dos itens.");
   const v=i=>$(i).value.trim();
   const c={id:novoId(),num:cupons.reduce((m,c)=>Math.max(m,c.num||0),0)+1,data:$("cData").value,cliente:v("cNome"),cpf:v("cCpf"),fone:v("cFone"),end:v("cEnd"),itens:ci.map(i=>({...i})),desc:r.desc,trocaValor:r.trocaValor,troca:v("cTroca"),pag:v("cPag"),pagObs:v("cPagObs"),garantia:v("cGar"),obs:v("cObs"),loja:dadosLoja()};
+  const usado={};for(const i of c.itens){const a=i.ac&&acs.find(a=>a.id==i.ac);if(a&&a.qtd!=null){i.baixa=Math.max(0,Math.min(i.qtd,a.qtd-(usado[i.ac]||0)));usado[i.ac]=(usado[i.ac]||0)+i.baixa}}
   cupomPronto=c;abaG="pronto";render();scrollTo(0,0);
   gravandoCupom=true;salvarCupom(c).finally(()=>gravandoCupom=false)};
-async function apagarCupom(botao){const c=cupomPronto;if(confirma!=="c"+c.id){confirma="c"+c.id;botao.textContent="Confirmar? Aparelhos vendidos por ele voltam ao estoque";return}
+async function apagarCupom(botao){const c=cupomPronto;if(confirma!=="c"+c.id){confirma="c"+c.id;botao.textContent="Confirmar? Os itens voltam ao estoque";return}
   if(gravandoCupom)return aviso("Ainda salvando. Tente em instantes.");
-  try{for(const a of aps.filter(a=>a.cupom==c.id)){const{cupom,peloCupom,...r}=a;if(peloCupom){delete r.venda;delete r.vendidoEm;delete r.cliente;delete r.gasto}await db.doc("lancamentos/"+r.id).set(linhaAp(r))}
+  const volta=Object.entries(porAc(c.itens)).map(([id,n])=>{const a=acs.find(a=>a.id==id);return a&&a.qtd!=null&&{...a,qtd:a.qtd+n}}).filter(Boolean);
+  try{for(const a of volta)await db.doc("lancamentos/"+a.id).set(linhaAc(a));for(const a of aps.filter(a=>a.cupom==c.id)){const{cupom,peloCupom,...r}=a;if(peloCupom){delete r.venda;delete r.vendidoEm;delete r.cliente;delete r.gasto}await db.doc("lancamentos/"+r.id).set(linhaAp(r))}
     await db.doc("lancamentos/"+c.id).delete();cupomPronto=null;confirma=null;voltarG();aviso("Cupom apagado")}catch(_){aviso("Não consegui apagar.")}}
-const fecharG=()=>{$("fa").hidden=$("fv").hidden=$("ff").hidden=$("fd").hidden=true};
+const fecharG=()=>{$("fa").hidden=$("fv").hidden=$("ff").hidden=$("fd").hidden=$("fx").hidden=true};
 const novoId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 async function gravar(tipo,obj,msg){const{id,...d}=obj;
   try{await db.doc("lancamentos/"+(id||novoId())).set({desc:JSON.stringify(d),valor:d.custo||d.saldo||0,cartao:tipo,pessoa:"Bruno",cat:"Outros",mes:(d.compra||dia()).slice(0,7),fixa:false,pAtual:1,pTotal:1});fecharG();aviso(msg||"Salvo")}catch(_){aviso("Não consegui salvar. Tente de novo.")}}
@@ -504,8 +553,18 @@ $("apagarA").onclick=()=>apagarEmp(edA.id,$("apagarA"),"Apagado");
 $("apagarF").onclick=()=>{if(aps.some(a=>a.forn==edF.id))return aviso("Esse fornecedor tem aparelhos cadastrados.");apagarEmp(edF.id,$("apagarF"),"Apagado")};
 document.querySelectorAll("[data-x]").forEach(b=>b.onclick=fecharG);
 $("gVoltar").onclick=()=>voltarG();
+$("gInicio").onclick=()=>{pilha=[];abaG="home";sel=null;confirma=null;render();scrollTo(0,0)};
+let edX=null;
+function abrirX(a){if(!ok.g||!db)return aviso("Ainda conectando.");
+  fecharG();edX=a||null;confirma=null;$("apagarX").textContent="Apagar";$("apagarX").hidden=!a;$("tituloX").textContent=a?"Atualizar item":"Novo item";
+  $("xGrupo").value=a?a.grupo:sel;$("xNome").value=a?.nome||"";$("xDet").value=a?.det||"";$("xQtd").value=a?.qtd??"";$("xCusto").value=txtV(a?.custo);$("xPreco").value=txtV(a?.preco);$("fx").hidden=false}
+const passo=n=>$("xQtd").value=Math.max(0,(parseInt($("xQtd").value)||0)+n);
+$("xMenos").onclick=()=>passo(-1);$("xMais").onclick=()=>passo(1);
+$("formX").onsubmit=e=>{e.preventDefault();const v=i=>$(i).value.trim();if(!v("xNome"))return aviso("Digite o nome.");
+  gravar("@ACES",{...edX,grupo:v("xGrupo"),nome:v("xNome"),det:v("xDet"),qtd:v("xQtd")===""?null:Math.max(0,parseInt(v("xQtd"))||0),custo:num(v("xCusto")),preco:num(v("xPreco"))})};
+$("apagarX").onclick=()=>{if(confirma!=="x"+edX.id){confirma="x"+edX.id;$("apagarX").textContent="Confirmar?";return}apagar(edX.id,"Item apagado")};
 $("gestao").onclick=e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
-  if(d.ir)ir(d.ir);else if(d.ver)ir("aparelho",d.ver);else if(d.forn)ir("fornd",d.forn);
+  if(d.ir)ir(d.ir);else if(d.grupo){buscaAc="";filtroAc="Todas";ir("grupo",d.grupo)}else if(d.fac){filtroAc=d.fac;renderG()}else if(d.ac)abrirX(acs.find(a=>a.id==d.ac));else if(d.novo=="ac")abrirX();else if(d.ver)ir("aparelho",d.ver);else if(d.forn)ir("fornd",d.forn);
   else if(d.filtro){filtro=d.filtro;renderG()}
   else if(d.novo=="ap")abrirAp(null,d.de);else if(d.novo=="forn")abrirF();else if(d.novo=="cx")abrirD();else if(d.cx)abrirD(caixas.find(c=>c.id==d.cx));
   else if(d.ef)abrirF(forns.find(f=>f.id==d.ef));else if(d.cupom)verCupom(cupons.find(c=>c.id==d.cupom));
@@ -514,9 +573,10 @@ $("gestao").onclick=e=>{const b=e.target.closest("button");if(!b)return;const d=
   else if(d.acao=="apagarCupom")apagarCupom(b);
   else if(d.acao=="salvarLoja"){const v=i=>$(i).value.trim(),n={nome:v("lNome")||LOJA0.nome,cnpj:v("lCnpj"),end:v("lEnd"),zap:v("lZap"),insta:v("lInsta")};
     db.doc("lancamentos/loja").set(registro("@LOJA",n,0)).then(()=>{aviso("Salvo");voltarG()},()=>aviso("Não consegui salvar. Tente de novo."))}};
-$("gestao").oninput=e=>{if(e.target.id=="busca"){busca=e.target.value;$("listaEst").innerHTML=listaEstoque()}};
+$("gestao").oninput=e=>{if(e.target.id=="buscaAc"){buscaAc=e.target.value;$("listaAc").innerHTML=listaAc()}if(e.target.id=="busca"){busca=e.target.value;$("listaEst").innerHTML=listaEstoque()}};
 $("cupomV").onclick=()=>{const id=edA.id;fecharG();abrirCupom(id)};
 $("cAvulso").onclick=()=>{ci.push({desc:"",qtd:1,valor:0,serie:""});itensCupom()};
+$("cAcess").onchange=()=>{const a=acs.find(a=>a.id==$("cAcess").value);if(a){const j=ci.find(i=>i.ac==a.id);if(j)j.qtd++;else ci.push(itemAc(a));itensCupom()}};
 $("cEstoque").onchange=()=>{const a=aps.find(a=>a.id==$("cEstoque").value);if(a){ci.push(itemAp(a));itensCupom()}};
 $("cItens").oninput=e=>{const k=e.target.dataset.k,box=e.target.closest("[data-n]");if(!k||!box)return;const i=ci[box.dataset.n],v=e.target.value;
   i[k]=k=="valor"||k=="custo"?num(v):k=="qtd"?Math.max(0,parseInt(v)||0):v;somaCupom()};
@@ -570,10 +630,10 @@ let cfg=null;try{cfg=JSON.parse(localStorage.getItem(K))}catch(_){}
 async function api(c,acao,extra){
   const r=await fetch(c.url,{method:"POST",body:JSON.stringify({senha:c.senha,acao,...extra})});
   const j=await r.json();if(!j.ok)throw new Error(j.erro||"erro");return j}
-function aplicar(j){itens=[];aps=[];forns=[];caixas=[];cupons=[];loja={};
+function aplicar(j){itens=[];aps=[];forns=[];caixas=[];cupons=[];loja={};acs=[];
   for(const x of j.lancamentos){
     if(x.cartao=="@CUPOM"||x.cartao=="@LOJA"){try{const d={...JSON.parse(x.desc),id:x.id};if(x.cartao=="@LOJA")loja=d;else cupons.push(d)}catch(_){}}
-    else if(x.cartao=="@EMP"||x.cartao=="@FORN"||x.cartao=="@CAIXA"){let d;try{d=JSON.parse(x.desc)}catch(_){continue}(x.cartao=="@EMP"?aps:x.cartao=="@CAIXA"?caixas:forns).push({...d,id:x.id})}
+    else if(x.cartao=="@EMP"||x.cartao=="@FORN"||x.cartao=="@CAIXA"||x.cartao=="@ACES"){let d;try{d=JSON.parse(x.desc)}catch(_){continue}(x.cartao=="@ACES"?acs:x.cartao=="@EMP"?aps:x.cartao=="@CAIXA"?caixas:forns).push({...d,id:x.id})}
     else itens.push({...x,conta:x.cartao.endsWith("|PJ")?"PJ":"PF",cartao:x.cartao.replace(/\|PJ$/,"")})}
   cartoes=j.cartoes;ok.g=ok.c=true;render()}
 async function carregar(){if(!cfg)return;try{aplicar(await api(cfg,"ler"))}catch(e){aviso(e.message=="senha"?"Senha errada.":"Sem conexão com o Google. Tente de novo.");if(e.message=="senha")$("fl").hidden=false}}

@@ -467,7 +467,7 @@ const TELAS={
   pronto(){const c=cupomPronto;if(!c)return lista("","Cupom não encontrado");
     return `<div class="vbox alvo"><small>Cupom nº ${c.num} · ${dBR(c.data)}</small><b>${fmt(vendaC(c))}</b><small>${esc(c.cliente)}</small></div>
     <div class="ficha">${c.itens.map(i=>`<p><span>${i.qtd}x ${esc(i.desc)}</span><b>${fmt(i.qtd*i.valor)}</b></p>`).join("")}</div>
-    <button class="acaoG" data-acao="enviar">Salvar ou enviar o PDF</button><button class="acaoG sec" data-acao="apagarCupom">Apagar cupom</button>`},
+    <button class="acaoG" data-acao="ver">Ver comprovante</button><button class="acaoG sec" data-acao="baixar">Baixar PDF</button><button class="acaoG sec" data-acao="enviar">Enviar para o cliente</button><button class="acaoG sec" data-acao="apagarCupom">Apagar cupom</button>`},
   loja(){const d=dadosLoja(),c=(id,r,k)=>`<label for="${id}">${r}</label><input id="${id}" value="${esc(d[k])}">`;
     return `<div class="bloco">${c("lNome","Nome da loja","nome")}${c("lCnpj","CNPJ","cnpj")}${c("lEnd","Endereço","end")}${c("lZap","WhatsApp","zap")}${c("lInsta","Instagram","insta")}</div><button class="acaoG" data-acao="salvarLoja">Salvar</button>`}
 };
@@ -514,9 +514,8 @@ const reais=v=>limpo(fmt(v).replace(/\s/g," "));
 function pagamentosC(c){const p=[],resto=restoC(c);
   if(c.trocaValor)p.push(["Aparelho recebido na troca"+(c.troca?": "+c.troca:""),c.trocaValor]);
   if(c.entrada)p.push(["Entrada em "+c.entradaForma,c.entrada]);
-  if(resto){let t=c.pag||"Pagamento",v=resto;
-    if(c.parcelas){const pv=c.parcelaValor||Math.round(resto/c.parcelas*100)/100;t+=" em "+c.parcelas+"x de "+reais(pv);if(c.parcelaValor)v=Math.round(pv*c.parcelas*100)/100;if(v>resto+.05)t+=" (com juros)"}
-    p.push([t,v])}
+  if(resto){if(c.parcelas)p.push([c.pag,c.parcelas+"x de "+reais(c.parcelaValor||Math.round(resto/c.parcelas*100)/100)]);
+    else p.push([c.pag||"Pagamento",resto])}
   return p}
 function fazerPDF(c){
   const{jsPDF}=window.jspdf,d=new jsPDF({unit:"mm",format:"a4"}),L=210,M=16,D=L-M,U=D-M,s=c.loja;let y=0;
@@ -551,7 +550,7 @@ function fazerPDF(c){
 
   const pags=pagamentosC(c);
   if(pags.length){secao("FORMA DE PAGAMENTO");
-    for(const[t,v]of pags){fonte(10,0);const l=quebra(t,130);cabe(l.length*4.4+3);d.text(l,M+3,y);esc_(reais(v),D-3,y,{align:"right"});y+=l.length*4.4+2}}
+    for(const[t,v]of pags){fonte(10,0);const l=quebra(t,130);cabe(l.length*4.4+3);d.text(l,M+3,y);esc_(typeof v=="string"?v:reais(v),D-3,y,{align:"right"});y+=l.length*4.4+2}}
   const paragrafo=(t,tam,cor)=>{fonte(tam||9,0,cor??50);const l=quebra(t,U);cabe(l.length*4+2);d.text(l,M,y);y+=l.length*(tam||9)*.43+1.8};
   if(c.pagObs||c.obs){secao("OBSERVAÇÕES");if(c.pagObs)paragrafo(c.pagObs);if(c.obs)paragrafo(c.obs)}
 
@@ -568,12 +567,16 @@ function fazerPDF(c){
 
   const n=d.getNumberOfPages();for(let k=1;k<=n;k++){d.setPage(k);linhaH(285,200,.3);fonte(7.5,0,120);esc_("Documento sem valor fiscal. Não substitui a nota fiscal.",M,290);esc_(s.nome+(n>1?"  |  página "+k+" de "+n:""),D,290,{align:"right"})}
   return d}
-async function enviarPDF(c){
-  if(!window.jspdf)return aviso("O gerador de PDF não carregou. Confira a internet e reabra o app.");
-  const nome="cupom-"+String(c.num).padStart(4,"0")+"-"+(c.cliente.normalize("NFD").replace(/[^A-Za-z0-9 ]/g,"").trim().replace(/\s+/g,"-")||"cliente")+".pdf";
-  const blob=fazerPDF(c).output("blob"),file=new File([blob],nome,{type:"application/pdf"});
+const nomePDF=c=>"comprovante-"+String(c.num).padStart(4,"0")+"-"+(c.cliente.normalize("NFD").replace(/[^A-Za-z0-9 ]/g,"").trim().replace(/\s+/g,"-")||"cliente")+".pdf";
+const semPDF=()=>!window.jspdf&&(aviso("O gerador de PDF não carregou. Confira a internet e reabra o app."),true);
+function baixarPDF(c){if(semPDF())return;
+  const u=URL.createObjectURL(fazerPDF(c).output("blob")),a=document.createElement("a");a.href=u;a.download=nomePDF(c);document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
+function verPDF(c){if(semPDF())return;
+  const u=URL.createObjectURL(fazerPDF(c).output("blob"));if(!window.open(u,"_blank"))location.href=u;setTimeout(()=>URL.revokeObjectURL(u),600000)}
+async function enviarPDF(c){if(semPDF())return;
+  const file=new File([fazerPDF(c).output("blob")],nomePDF(c),{type:"application/pdf"});
   if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){if(e.name=="AbortError")return}}
-  const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=nome;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
+  baixarPDF(c)}
 const linhaAc=a=>{const{id,...d}=a;return{desc:JSON.stringify(d),valor:d.custo||0,cartao:"@ACES",pessoa:"Bruno",cat:"Outros",mes:dia().slice(0,7),fixa:false,pAtual:1,pTotal:1}};
 const registro=(cartao,d,valor)=>{const{id,...r}=d;return{desc:JSON.stringify(r),valor,cartao,pessoa:"Bruno",cat:"Outros",mes:(d.data||dia()).slice(0,7),fixa:false,pAtual:1,pTotal:1}};
 const linhaAp=a=>{const{id,...d}=a;return{desc:JSON.stringify(d),valor:d.custo||0,cartao:"@EMP",pessoa:"Bruno",cat:"Outros",mes:(d.compra||dia()).slice(0,7),fixa:false,pAtual:1,pTotal:1}};
@@ -584,7 +587,7 @@ async function salvarCupom(c){
   try{await db.doc("lancamentos/"+c.id).set(registro("@CUPOM",c,totalC(c)));
     for(const a of vendidos)await db.doc("lancamentos/"+a.id).set(linhaAp(a));
     for(const a of aces){await db.doc("lancamentos/"+a.id).set(linhaAc(a));c.feito[a.id]=1}aviso("Cupom salvo")}
-  catch(_){aviso("O PDF está pronto, mas não salvei no Google. Toque em Salvar ou enviar para tentar de novo.");c.pendente=true}}
+  catch(_){aviso("O PDF está pronto, mas não salvei no Google. Toque em Enviar para o cliente para tentar de novo.");c.pendente=true}}
 $("telaCupom").onsubmit=e=>{e.preventDefault();if(gravandoCupom)return;
   if(!window.jspdf)return aviso("O gerador de PDF não carregou. Confira a internet e reabra o app.");
     if(!ci.length)return aviso("Adicione pelo menos um item.");
@@ -653,6 +656,8 @@ $("gestao").onclick=e=>{const b=e.target.closest("button");if(!b)return;const d=
   else if(d.novo=="ap")abrirAp(null,d.de);else if(d.novo=="forn")abrirF();else if(d.novo=="cx")abrirD();else if(d.cx)abrirD(caixas.find(c=>c.id==d.cx));
   else if(d.ef)abrirF(forns.find(f=>f.id==d.ef));else if(d.cupom)verCupom(cupons.find(c=>c.id==d.cupom));
   else if(d.acao=="cupom")abrirCupom(d.de);else if(d.acao=="vender")abrirV(aps.find(a=>a.id==sel));else if(d.acao=="editar")abrirAp(aps.find(a=>a.id==sel));
+  else if(d.acao=="ver")verPDF(cupomPronto);
+  else if(d.acao=="baixar")baixarPDF(cupomPronto);
   else if(d.acao=="enviar"){const c=cupomPronto;enviarPDF(c);if(c.pendente){delete c.pendente;salvarCupom(c)}}
   else if(d.acao=="apagarCupom")apagarCupom(b);
   else if(d.acao=="salvarLoja"){const v=i=>$(i).value.trim(),n={nome:v("lNome")||LOJA0.nome,cnpj:v("lCnpj"),end:v("lEnd"),zap:v("lZap"),insta:v("lInsta")};

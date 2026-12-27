@@ -150,7 +150,7 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)
     <div class="gtopo" id="gTopo"><button id="gVoltar" aria-label="Voltar">‹</button><h2 id="gTitulo"></h2><button type="button" id="gInicio" class="ini">⌂ Início</button></div>
     <div id="gestao"></div>
     <form id="telaCupom" hidden autocomplete="off">
-      <div class="bloco"><label for="cNome">Nome do cliente *</label><input id="cNome" required>
+      <div class="bloco"><label for="cNome">Nome do cliente</label><input id="cNome" placeholder="Em branco sai como Consumidor">
         <div class="duo"><div><label for="cCpf">CPF</label><input id="cCpf" inputmode="numeric"></div><div><label for="cFone">Telefone</label><input id="cFone" inputmode="tel"></div></div>
         <label for="cEnd">Endereço</label><input id="cEnd" placeholder="Rua, número, bairro, cidade">
         <label for="cData">Data da venda</label><input id="cData" type="date" required></div>
@@ -158,13 +158,20 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)
         <label for="cAcess">Adicionar acessório do estoque</label><select id="cAcess"></select>
         <div id="cItens"></div>
         <label></label><button type="button" class="acaoG sec" id="cAvulso" style="border:1px dashed var(--mut);margin:0">＋ Acessório ou outro item</button></div>
-      <div class="bloco"><div class="duo"><div><label for="cDesc">Desconto</label><input id="cDesc" inputmode="decimal" placeholder="0,00"></div><div><label for="cPag">Pagamento</label><select id="cPag"><option>Pix</option><option>Dinheiro</option><option>Cartão de débito</option><option>Cartão de crédito</option><option>Mais de uma forma</option></select></div></div>
-        <label for="cPagObs">Detalhe do pagamento</label><input id="cPagObs" placeholder="12x de R$ 250, entrada…">
-        <label for="cTroca">Aparelho recebido na troca (modelo e IMEI)</label><input id="cTroca">
-        <label for="cTrocaV">Valor da troca</label><input id="cTrocaV" inputmode="decimal" placeholder="0,00">
-        <label for="cGar">Garantia</label><select id="cGar"><option>90 dias</option><option>6 meses</option><option>1 ano</option></select>
+      <div class="bloco"><label for="cDesc">Desconto</label><input id="cDesc" inputmode="decimal" placeholder="0,00">
+        <h4>Aparelho recebido na troca</h4>
+        <label for="cTroca">Modelo e IMEI</label><input id="cTroca" placeholder="iPhone 12 128GB preto, IMEI…">
+        <label for="cTrocaV">Valor dado no aparelho</label><input id="cTrocaV" inputmode="decimal" placeholder="0,00">
+        <h4>Entrada</h4>
+        <div class="duo"><div><label for="cEnt">Valor da entrada</label><input id="cEnt" inputmode="decimal" placeholder="0,00"></div><div><label for="cEntF">Entrada paga em</label><select id="cEntF"><option>Pix</option><option>Dinheiro</option><option>Cartão de débito</option></select></div></div>
+        <h4>Restante</h4>
+        <label for="cPag">Pago em</label><select id="cPag"><option>Pix</option><option>Dinheiro</option><option>Cartão de débito</option><option>Cartão de crédito</option></select>
+        <div class="duo" id="cCartao" hidden><div><label for="cParc">Parcelas</label><select id="cParc"></select></div><div><label for="cParcV">Valor da parcela</label><input id="cParcV" inputmode="decimal"></div></div>
+        <label for="cPagObs">Observação do pagamento (opcional)</label><input id="cPagObs">
+        <label for="cGar">Garantia</label><select id="cGar"><option>3 meses</option><option>5 meses</option></select>
         <label for="cObs">Observações</label><textarea id="cObs" rows="2"></textarea></div>
-      <div class="total"><span>Total a pagar</span><b id="cTotal">R$ 0,00</b></div>
+      <div class="total"><span>Total da venda</span><b id="cTotal">R$ 0,00</b></div>
+      <div class="total"><span id="cRestoT">Restante</span><b id="cResto">R$ 0,00</b></div>
       <button class="acaoG" id="cGerar">Gerar PDF</button>
     </form>
   </section>
@@ -276,6 +283,8 @@ nav .mais{background:var(--ac);color:#fff;border-radius:24px;padding:13px 22px;f
 nav{display:none}
 #atalhos{display:flex;flex-direction:column;gap:2px;margin-top:14px}
 #atalhos button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;border-radius:12px;padding:9px 10px;text-align:left;font-weight:600;font-size:14px}
+#atalhos button.sub2{padding-left:24px;font-weight:500}
+header .contas[hidden]{display:grid!important}
 #atalhos button:hover{background:var(--bg)}
 #atalhos button.on{background:var(--ac);color:#fff}
 #atalhos i{font-style:normal;width:22px;text-align:center}
@@ -454,9 +463,9 @@ const TELAS={
     return `<div class="vbox"><small>${esc(f.nome)}${f.zap?" · "+esc(f.zap):""}</small><b>${fmt(tot(l,a=>a.custo))}</b><small>comprado em ${l.length} aparelho${l.length==1?"":"s"}</small></div><button class="acaoG" data-novo="ap" data-de="${esc(f.id)}">＋ Comprei um iPhone deste fornecedor</button><button class="acaoG sec" data-ef="${esc(f.id)}">Editar fornecedor</button>`+
     lista(l.map(a=>`<button class="it" data-ver="${esc(a.id)}"><i>📱</i><span>${esc(titulo(a))}<small>${esc([dBR(a.compra),a.venda?"vendido":"em estoque"].filter(Boolean).join(" · "))}</small></span><em>${fmt(a.custo)}</em></button>`).join(""),"Nenhum aparelho")},
   cupons(){return `<button class="acaoG" data-acao="cupom">🧾 Novo cupom</button><button class="acaoG sec" data-ir="loja">Dados da loja no cupom</button>`+
-    lista(cupons.slice().sort((a,b)=>b.num-a.num).map(c=>`<button class="it" data-cupom="${esc(c.id)}"><i>🧾</i><span>${esc(c.cliente)}<small>nº ${c.num} · ${dBR(c.data)} · ${esc(c.itens.map(i=>i.desc).join(", "))}</small></span><em>${fmt(totalC(c))}</em></button>`).join(""),"Nenhum cupom emitido")},
+    lista(cupons.slice().sort((a,b)=>b.num-a.num).map(c=>`<button class="it" data-cupom="${esc(c.id)}"><i>🧾</i><span>${esc(c.cliente)}<small>nº ${c.num} · ${dBR(c.data)} · ${esc(c.itens.map(i=>i.desc).join(", "))}</small></span><em>${fmt(vendaC(c))}</em></button>`).join(""),"Nenhum cupom emitido")},
   pronto(){const c=cupomPronto;if(!c)return lista("","Cupom não encontrado");
-    return `<div class="vbox alvo"><small>Cupom nº ${c.num} · ${dBR(c.data)}</small><b>${fmt(totalC(c))}</b><small>${esc(c.cliente)}</small></div>
+    return `<div class="vbox alvo"><small>Cupom nº ${c.num} · ${dBR(c.data)}</small><b>${fmt(vendaC(c))}</b><small>${esc(c.cliente)}</small></div>
     <div class="ficha">${c.itens.map(i=>`<p><span>${i.qtd}x ${esc(i.desc)}</span><b>${fmt(i.qtd*i.valor)}</b></p>`).join("")}</div>
     <button class="acaoG" data-acao="enviar">Salvar ou enviar o PDF</button><button class="acaoG sec" data-acao="apagarCupom">Apagar cupom</button>`},
   loja(){const d=dadosLoja(),c=(id,r,k)=>`<label for="${id}">${r}</label><input id="${id}" value="${esc(d[k])}">`;
@@ -491,39 +500,74 @@ function itensCupom(){
     <button type="button" class="x" data-tirar="${n}">Remover item</button></div>`).join("");
   $("cAcess").innerHTML=`<option value="">${acs.length?"Escolher…":"Nenhum acessório cadastrado"}</option>`+Object.keys(GRUPOS).map(n=>{const l=doGrupo(n).filter(a=>a.qtd!==0);return l.length?`<optgroup label="${n}">`+l.map(a=>`<option value="${esc(a.id)}">${esc(nomeAc(a)+(a.qtd==null?"":" ("+a.qtd+" un)"))}</option>`).join("")+`</optgroup>`:""}).join("");
   somaCupom()}
-const rascunho=()=>({itens:ci,desc:num($("cDesc").value),trocaValor:num($("cTrocaV").value)});
-function somaCupom(){$("cTotal").textContent=fmt(totalC(rascunho()))}
+const rascunho=()=>({itens:ci,desc:num($("cDesc").value),trocaValor:num($("cTrocaV").value),entrada:num($("cEnt").value)});
+const vendaC=c=>Math.max(0,Math.round((bruto(c)-(c.desc||0))*100)/100);
+const restoC=c=>Math.max(0,Math.round((totalC(c)-(c.entrada||0))*100)/100);
+$("cParc").innerHTML=Array.from({length:18},(_,n)=>`<option value="${n+1}">${n+1}x</option>`).join("");
+function somaCupom(){const r=rascunho(),resto=restoC(r),cred=$("cPag").value=="Cartão de crédito",n=+$("cParc").value;
+  $("cTotal").textContent=fmt(vendaC(r));$("cResto").textContent=fmt(resto);$("cRestoT").textContent="Restante no "+($("cPag").value.startsWith("Cartão")?"cartão":$("cPag").value);
+  $("cCartao").hidden=!cred;$("cParcV").placeholder=resto?txtV(Math.round(resto/n*100)/100)+" sem juros":"com juros, se houver"}
 function verCupom(c){cupomPronto=c;ir("pronto")}
 
 const limpo=s=>String(s??"").replace(/[^\x20-\x7E\xA0-\xFF\n]/g,"").trim();
 const reais=v=>limpo(fmt(v).replace(/\s/g," "));
+function pagamentosC(c){const p=[],resto=restoC(c);
+  if(c.trocaValor)p.push(["Aparelho recebido na troca"+(c.troca?": "+c.troca:""),c.trocaValor]);
+  if(c.entrada)p.push(["Entrada em "+c.entradaForma,c.entrada]);
+  if(resto){let t=c.pag||"Pagamento",v=resto;
+    if(c.parcelas){const pv=c.parcelaValor||Math.round(resto/c.parcelas*100)/100;t+=" em "+c.parcelas+"x de "+reais(pv);if(c.parcelaValor)v=Math.round(pv*c.parcelas*100)/100;if(v>resto+.05)t+=" (com juros)"}
+    p.push([t,v])}
+  return p}
 function fazerPDF(c){
-  const{jsPDF}=window.jspdf,L=80,M=5,U=L-2*M;
-  function desenhar(d){let y=0;
-    const txt=(t,o={})=>{d.setFont("helvetica",o.b?"bold":"normal");d.setFontSize(o.t||8);d.setTextColor(o.cor??20);
-      for(const l of d.splitTextToSize(limpo(t),U)){y+=(o.t||8)*.42;d.text(l,o.c?L/2:M,y,o.c?{align:"center"}:undefined)}};
-    const par=(a,b,o={})=>{d.setFont("helvetica",o.b?"bold":"normal");d.setFontSize(o.t||8);d.setTextColor(20);
-      const wb=d.getTextWidth(b),ls=d.splitTextToSize(limpo(a),U-wb-3);ls.forEach((l,n)=>{y+=(o.t||8)*.42;d.text(l,M,y);if(!n)d.text(b,L-M,y,{align:"right"})})};
-    const fio=()=>{y+=2.6;d.setDrawColor(170);d.setLineDashPattern([1,1],0);d.line(M,y,L-M,y);y+=1};
-    const s=c.loja;
-    d.setFillColor(0,0,0);d.rect(0,0,L,17,"F");y=4;txt(s.nome.toUpperCase(),{b:1,t:16,c:1,cor:255});y+=1;txt("Produtos Apple e acessórios",{t:7,c:1,cor:200});y=18;
-    if(s.cnpj)txt("CNPJ: "+s.cnpj,{c:1});if(s.end)txt(s.end,{c:1});txt([s.zap&&"WhatsApp "+s.zap,s.insta].filter(Boolean).join("  |  "),{c:1,t:7});
-    fio();txt("CUPOM DE VENDA Nº "+String(c.num).padStart(4,"0"),{b:1,t:10,c:1});txt("Data: "+dBR(c.data),{c:1});txt("Documento sem valor fiscal. Não substitui nota fiscal.",{t:6.5,c:1,cor:90});
-    fio();txt("CLIENTE",{b:1});txt(c.cliente);if(c.cpf)txt("CPF: "+c.cpf);if(c.fone)txt("Telefone: "+c.fone);if(c.end)txt("Endereço: "+c.end);
-    fio();txt("ITENS",{b:1});
-    for(const i of c.itens){y+=1;txt(i.desc,{b:1});if(i.serie)txt("IMEI/Série/Obs.: "+i.serie,{t:7,cor:70});par(i.qtd+" x "+reais(i.valor),reais(i.qtd*i.valor))}
-    fio();par("Subtotal",reais(bruto(c)));if(c.desc)par("Desconto","- "+reais(c.desc));if(c.trocaValor)par("Aparelho na troca","- "+reais(c.trocaValor));
-    y+=1;par("TOTAL A PAGAR",reais(totalC(c)),{b:1,t:11});y+=1;txt("Pagamento: "+c.pag+(c.pagObs?" - "+c.pagObs:""));if(c.troca)txt("Recebido na troca: "+c.troca);if(c.obs)txt("Observações: "+c.obs);
-    fio();txt("GARANTIA: "+c.garantia,{b:1});
-    txt("Garantia contra defeitos de funcionamento por "+c.garantia+", contados da entrega, incluída a garantia legal de 90 dias (Código de Defesa do Consumidor, art. 26, II).",{t:7});
-    txt("Não cobre danos causados por mau uso, como queda, tela quebrada, contato com líquido ou abertura por terceiros.",{t:7});
-    txt("Guarde este cupom para acionar a garantia.",{t:7});
-    txt("Declaro que conferi e recebi os itens acima.",{t:7});
-    y+=11;d.setLineDashPattern([],0);d.setDrawColor(60);d.line(M+4,y,L-M-4,y);txt(c.cliente,{c:1,t:7});
-    y+=10;d.line(M+4,y,L-M-4,y);txt(s.nome,{c:1,t:7});
-    y+=4;txt("Obrigado pela preferência!",{b:1,c:1});return y+6}
-  const novo=h=>new jsPDF({unit:"mm",format:[L,h],orientation:h>=L?"p":"l"});
-  const h=desenhar(novo(600)),d=novo(Math.max(h,L+1));desenhar(d);return d}
+  const{jsPDF}=window.jspdf,d=new jsPDF({unit:"mm",format:"a4"}),L=210,M=16,D=L-M,U=D-M,s=c.loja;let y=0;
+  const fonte=(t,b,cor)=>{d.setFont("helvetica",b?"bold":"normal");d.setFontSize(t);d.setTextColor(cor??25)};
+  const esc_=(t,x,yy,o)=>d.text(limpo(t),x,yy,o);
+  const quebra=(t,w)=>d.splitTextToSize(limpo(t),w);
+  const cabe=h=>{if(y+h>278){d.addPage();y=18}};
+  const linhaH=(yy,cor,esp)=>{d.setDrawColor(cor);d.setLineWidth(esp);d.line(M,yy,D,yy)};
+  const secao=t=>{cabe(16);y+=8;fonte(8.5,1,90);esc_(t,M,y);y+=2;linhaH(y,200,.3);y+=5};
+
+  fonte(22,1,15);esc_(s.nome.toUpperCase(),M,22);
+  fonte(9,0,90);let h=28;for(const t of["Produtos Apple e acessórios",s.cnpj&&"CNPJ "+s.cnpj,s.end,[s.zap&&"WhatsApp "+s.zap,s.insta].filter(Boolean).join("   ")].filter(Boolean)){esc_(t,M,h);h+=4.4}
+  fonte(12,1,15);esc_("COMPROVANTE DE VENDA",D,20,{align:"right"});
+  fonte(10,0,60);esc_("Nº "+String(c.num).padStart(4,"0"),D,27,{align:"right"});esc_("Data: "+dBR(c.data),D,32,{align:"right"});
+  y=Math.max(h,36)+1;d.setDrawColor(15,110,128);d.setLineWidth(1);d.line(M,y,D,y);
+
+  secao("CLIENTE");
+  const campo=(r,v,x,w)=>{fonte(8,0,120);esc_(r,x,y);fonte(10,0,25);const l=quebra(v||"Não informado",w);d.text(l,x,y+4.5);return l.length*4.4+6};
+  let a=Math.max(campo("Nome",c.cliente,M,100),campo("CPF",c.cpf,M+115,60));y+=a;
+  a=Math.max(campo("Endereço",c.end,M,100),campo("Telefone",c.fone,M+115,60));y+=a-4;
+
+  const cab=()=>{d.setFillColor(242,243,245);d.rect(M,y,U,7.5,"F");fonte(8.5,1,60);esc_("DESCRIÇÃO",M+3,y+5);esc_("QTD",132,y+5,{align:"center"});esc_("VALOR UNIT.",163,y+5,{align:"right"});esc_("TOTAL",D-3,y+5,{align:"right"});y+=7.5};
+  y+=8;cabe(24);cab();
+  for(const i of c.itens){fonte(10,0);const nome=quebra(i.desc,105);fonte(8,0);const ser=i.serie?quebra("IMEI / Nº de série: "+i.serie,105):[];
+    const alt=nome.length*4.4+ser.length*3.6+4.5;if(y+alt>278){d.addPage();y=18;cab()}
+    fonte(10,0);d.text(nome,M+3,y+5.5);esc_(String(i.qtd),132,y+5.5,{align:"center"});esc_(reais(i.valor),163,y+5.5,{align:"right"});esc_(reais(i.qtd*i.valor),D-3,y+5.5,{align:"right"});
+    if(ser.length){fonte(8,0,110);d.text(ser,M+3,y+5.5+nome.length*4.4)}
+    y+=alt;linhaH(y,225,.2)}
+
+  const soma_=(r,v,forte)=>{cabe(8);y+=forte?7:5.5;fonte(forte?12:9.5,forte,forte?15:80);esc_(r,120,y);esc_(v,D-3,y,{align:"right"})};
+  y+=1.5;soma_("Subtotal",reais(bruto(c)));if(c.desc)soma_("Desconto","- "+reais(c.desc));soma_("TOTAL DA VENDA",reais(vendaC(c)),1);
+
+  const pags=pagamentosC(c);
+  if(pags.length){secao("FORMA DE PAGAMENTO");
+    for(const[t,v]of pags){fonte(10,0);const l=quebra(t,130);cabe(l.length*4.4+3);d.text(l,M+3,y);esc_(reais(v),D-3,y,{align:"right"});y+=l.length*4.4+2}}
+  const paragrafo=(t,tam,cor)=>{fonte(tam||9,0,cor??50);const l=quebra(t,U);cabe(l.length*4+2);d.text(l,M,y);y+=l.length*(tam||9)*.43+1.8};
+  if(c.pagObs||c.obs){secao("OBSERVAÇÕES");if(c.pagObs)paragrafo(c.pagObs);if(c.obs)paragrafo(c.obs)}
+
+  secao("TERMOS DE GARANTIA");
+  const termos=["Os produtos deste comprovante têm garantia de "+c.garantia+" contra defeitos de funcionamento, contados da entrega, já incluída a garantia legal de 90 dias (Código de Defesa do Consumidor, art. 26, II).",
+    "A garantia não cobre danos por mau uso, como queda, tela ou traseira quebrada, contato com líquido, uso de acessórios inadequados ou abertura do aparelho por terceiros.",
+    "Para acionar a garantia, apresente este comprovante."];
+  if(c.trocaValor||c.troca)termos.push("O cliente declara ser o proprietário legítimo do aparelho entregue na troca, sem restrições, e que o entregou desvinculado da conta iCloud e com o Buscar iPhone desativado.");
+  termos.forEach((t,n)=>paragrafo((n+1)+". "+t,8.5));
+
+  cabe(34);y+=6;paragrafo("Declaro que conferi e recebi os produtos descritos neste comprovante.",9);
+  y+=16;d.setDrawColor(70);d.setLineWidth(.3);d.line(M,y,M+78,y);d.line(D-78,y,D,y);
+  fonte(8.5,0,70);esc_(c.cliente,M+39,y+4.5,{align:"center"});esc_(s.nome,D-39,y+4.5,{align:"center"});
+
+  const n=d.getNumberOfPages();for(let k=1;k<=n;k++){d.setPage(k);linhaH(285,200,.3);fonte(7.5,0,120);esc_("Documento sem valor fiscal. Não substitui a nota fiscal.",M,290);esc_(s.nome+(n>1?"  |  página "+k+" de "+n:""),D,290,{align:"right"})}
+  return d}
 async function enviarPDF(c){
   if(!window.jspdf)return aviso("O gerador de PDF não carregou. Confira a internet e reabra o app.");
   const nome="cupom-"+String(c.num).padStart(4,"0")+"-"+(c.cliente.normalize("NFD").replace(/[^A-Za-z0-9 ]/g,"").trim().replace(/\s+/g,"-")||"cliente")+".pdf";
@@ -543,12 +587,11 @@ async function salvarCupom(c){
   catch(_){aviso("O PDF está pronto, mas não salvei no Google. Toque em Salvar ou enviar para tentar de novo.");c.pendente=true}}
 $("telaCupom").onsubmit=e=>{e.preventDefault();if(gravandoCupom)return;
   if(!window.jspdf)return aviso("O gerador de PDF não carregou. Confira a internet e reabra o app.");
-  if(!$("cNome").value.trim())return aviso("Digite o nome do cliente.");
-  if(!ci.length)return aviso("Adicione pelo menos um item.");
+    if(!ci.length)return aviso("Adicione pelo menos um item.");
   if(ci.some(i=>!i.desc.trim()||!(i.valor>0)||!(i.qtd>0)))return aviso("Confira nome, quantidade e valor de cada item.");
-  const r=rascunho();if(r.desc+r.trocaValor>bruto(r)+.001)return aviso("Desconto e troca passam do valor dos itens.");
+  const r=rascunho();if(r.desc+r.trocaValor+r.entrada>bruto(r)+.001)return aviso("Desconto, troca e entrada passam do valor dos itens.");
   const v=i=>$(i).value.trim();
-  const c={id:novoId(),num:cupons.reduce((m,c)=>Math.max(m,c.num||0),0)+1,data:$("cData").value,cliente:v("cNome"),cpf:v("cCpf"),fone:v("cFone"),end:v("cEnd"),itens:ci.map(i=>({...i})),desc:r.desc,trocaValor:r.trocaValor,troca:v("cTroca"),pag:v("cPag"),pagObs:v("cPagObs"),garantia:v("cGar"),obs:v("cObs"),loja:dadosLoja()};
+  const c={id:novoId(),num:cupons.reduce((m,c)=>Math.max(m,c.num||0),0)+1,data:$("cData").value,cliente:v("cNome")||"Consumidor",cpf:v("cCpf"),fone:v("cFone"),end:v("cEnd"),itens:ci.map(i=>({...i})),desc:r.desc,trocaValor:r.trocaValor,troca:v("cTroca"),pag:v("cPag"),pagObs:v("cPagObs"),garantia:v("cGar"),entrada:r.entrada,entradaForma:v("cEntF"),parcelas:v("cPag")=="Cartão de crédito"?+$("cParc").value:0,parcelaValor:v("cPag")=="Cartão de crédito"?num($("cParcV").value):0,obs:v("cObs"),loja:dadosLoja()};
   const usado={};for(const i of c.itens){const a=i.ac&&acs.find(a=>a.id==i.ac);if(a&&a.qtd!=null){i.baixa=Math.max(0,Math.min(i.qtd,a.qtd-(usado[i.ac]||0)));usado[i.ac]=(usado[i.ac]||0)+i.baixa}}
   cupomPronto=c;abaG="pronto";render();scrollTo(0,0);
   gravandoCupom=true;salvarCupom(c).finally(()=>gravandoCupom=false)};
@@ -622,7 +665,7 @@ $("cEstoque").onchange=()=>{const a=aps.find(a=>a.id==$("cEstoque").value);if(a)
 $("cItens").oninput=e=>{const k=e.target.dataset.k,box=e.target.closest("[data-n]");if(!k||!box)return;const i=ci[box.dataset.n],v=e.target.value;
   i[k]=k=="valor"||k=="custo"?num(v):k=="qtd"?Math.max(0,parseInt(v)||0):v;somaCupom()};
 $("cItens").onclick=e=>{const b=e.target.closest("[data-tirar]");if(b){ci.splice(+b.dataset.tirar,1);itensCupom()}};
-$("cDesc").oninput=$("cTrocaV").oninput=somaCupom;
+$("cDesc").oninput=$("cTrocaV").oninput=$("cEnt").oninput=$("cPag").onchange=$("cParc").onchange=somaCupom;
 function aviso(t){const e=$("toast");e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(()=>e.hidden=true,3000)}
 function abrirG(x){if(!db||!ok.g)return aviso("Ainda conectando. Tente em alguns segundos.");
   edG=x||null;armado=null;$("apagarG").textContent="Apagar";$("apagarG").hidden=!x;
@@ -690,23 +733,24 @@ function irTela(t){document.activeElement?.blur();conta="PJ";aba="gestao";banco=
   pilha=t=="home"?[]:[{t:"home",id:null,y:0}];abaG=t;render();scrollTo(0,0)}
 function irAba(c,a){document.activeElement?.blur();conta=c;aba=a;banco=null;abaG="home";pilha=[];sel=null;render();scrollTo(0,0)}
 const naTela=t=>conta=="PJ"&&aba=="gestao"&&abaG==t;
+const dentro=()=>conta=="PJ"&&aba=="gestao";
 const MENU=[
- ["F1","🧾","Gerar cupom de venda",()=>{if(naTela("cupom"))return;irTela("home");abrirCupom()},()=>naTela("cupom")||naTela("pronto")],
- ["F2","➕","Comprei um iPhone",()=>{irTela("iphones");abrirAp()},()=>false],
- ["F3","📦","Estoque",()=>irTela("estoque"),()=>["estoque","iphones","acess","grupo","aparelho"].some(naTela)],
- ["F4","🛍️","Vendas",()=>irTela("vendas"),()=>naTela("vendas")],
- ["F5","💰","Dinheiro",()=>irTela("caixa"),()=>naTela("caixa")],
- ["F6","📈","Lucros e gastos",()=>irTela("lucros"),()=>naTela("lucros")],
- ["F7","🚚","Fornecedores",()=>irTela("forn"),()=>naTela("forn")||naTela("fornd")],
- ["F8","💳","Lançar gasto",()=>$("novo").click(),()=>false],
- ["F9","🏢","Início da empresa",()=>irTela("home"),()=>naTela("home")||naTela("valor")],
- ["","🗂️","Cupons emitidos",()=>irTela("cupons"),()=>naTela("cupons")||naTela("loja")],
  ["","🏦","Bancos",()=>irAba(conta,"bancos"),()=>aba=="bancos"],
- ["","👨‍👩‍👦","Detalhes (pessoal)",()=>irAba("PF","familia"),()=>aba=="familia"]];
+ ["","👨‍👩‍👦","Detalhes",()=>irAba("PF","familia"),()=>aba=="familia",()=>conta=="PF"],
+ ["F8","💳","Lançar gasto",()=>$("novo").click(),()=>false],
+ ["F9","🏢","Gestão da Empresa",()=>irTela("home"),()=>naTela("home")||naTela("valor")],
+ ["F1","🧾","Gerar cupom de venda",()=>{if(naTela("cupom"))return;irTela("home");abrirCupom()},()=>naTela("cupom")||naTela("pronto"),dentro,1],
+ ["F2","➕","Comprei um iPhone",()=>{irTela("iphones");abrirAp()},()=>false,dentro,1],
+ ["F3","📦","Estoque",()=>irTela("estoque"),()=>["estoque","iphones","acess","grupo","aparelho"].some(naTela),dentro,1],
+ ["F4","🛍️","Vendas",()=>irTela("vendas"),()=>naTela("vendas"),dentro,1],
+ ["F5","💰","Dinheiro",()=>irTela("caixa"),()=>naTela("caixa"),dentro,1],
+ ["F6","📈","Lucros e gastos",()=>irTela("lucros"),()=>naTela("lucros"),dentro,1],
+ ["F7","🚚","Fornecedores",()=>irTela("forn"),()=>naTela("forn")||naTela("fornd"),dentro,1],
+ ["","🗂️","Cupons emitidos",()=>irTela("cupons"),()=>naTela("cupons")||naTela("loja"),dentro,1]];
 const menu=document.createElement("div");menu.id="atalhos";
-MENU.forEach(([k,i,n,f])=>{const b=document.createElement("button");b.type="button";b.innerHTML=`<i>${i}</i><span>${n}</span>${k?`<kbd>${k}</kbd>`:""}`;b.onclick=f;menu.append(b)});
+MENU.forEach(([k,i,n,f])=>{const b=document.createElement("button");b.type="button";if(MENU.find(m=>m[2]==n)[6])b.className="sub2";b.innerHTML=`<i>${i}</i><span>${n}</span>${k?`<kbd>${k}</kbd>`:""}`;b.onclick=f;menu.append(b)});
 document.querySelector("header").append(menu);
-const marcaMenu=()=>MENU.forEach((m,n)=>menu.children[n].classList.toggle("on",m[4]()));
+const marcaMenu=()=>MENU.forEach((m,n)=>{const b=menu.children[n];b.classList.toggle("on",m[4]());b.hidden=!!m[5]&&!m[5]()});
 const desenhaApp=render;render=function(){desenhaApp();marcaMenu()};marcaMenu();
 document.addEventListener("keydown",e=>{if(e.ctrlKey||e.altKey||e.metaKey||e.shiftKey)return;
   const aberta=document.querySelector(".fundo:not([hidden])");

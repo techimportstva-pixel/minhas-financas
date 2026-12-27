@@ -269,6 +269,38 @@ nav .mais{background:var(--ac);color:#fff;border-radius:24px;padding:13px 22px;f
   <div class="acoes"><button type="button" class="del" id="apagarX">Apagar</button><button type="button" data-x>Cancelar</button><button class="ok">Salvar</button></div>
 </form></div>
 <div id="toast" hidden></div>
+<style>
+/* Versão para computador: mesmo app e mesmos dados, só muda o desenho em telas largas */
+@media (min-width:900px){
+body{padding:0 0 40px 300px}
+header{position:fixed;left:0;top:0;bottom:0;width:300px;max-width:none;margin:0;padding:24px 20px;background:var(--card);border-right:1px solid var(--line);overflow:auto}
+header .contas{background:var(--bg)}
+header .mes button{background:var(--bg)}
+header .hero{padding:26px 14px}
+header .hero .v{font-size:34px}
+nav{right:auto;width:299px;border:0;flex-direction:column;align-items:stretch;gap:8px;padding:16px 20px 24px}
+nav button{flex-direction:row;justify-content:flex-start;gap:12px;font-size:15px;font-weight:600;padding:12px 14px;border-radius:14px}
+nav button.on{background:var(--bg)}
+nav .mais{order:-1;justify-content:center;border-radius:14px}
+nav .mais.on,nav button.mais{background:var(--ac)}
+main{max-width:1200px;padding:12px 32px}
+.grade{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.banco{min-height:140px}
+.banco:hover,.gcard:hover,.ap:hover,.kpi:hover{filter:brightness(1.08)}
+.subab{max-width:460px}
+#familia{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:16px;align-items:start}
+.pess{margin:0}
+#detalhe,#telaCupom{max-width:820px}
+#gestao{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));column-gap:14px;align-content:start;max-width:1100px}
+#gestao>*{grid-column:1/-1}
+#gestao>.gcard,#gestao>.ap{grid-column:auto}
+.gtopo{max-width:1100px}
+.kpis{grid-template-columns:repeat(3,1fr)}
+.fundo{align-items:center}
+.folha{border-radius:26px}
+#toast{bottom:30px}
+}
+</style>
 <script>
 const $=i=>document.getElementById(i);
 const CATS={"🍔":"Alimentação","⛽":"Combustível / carro","🛒":"Mercado / compras","🏠":"Casa / contas","📱":"Assinaturas / celular","🎮":"Lazer","💊":"Saúde","📚":"Estudos","💳":"Fatura","📦":"Outros"};

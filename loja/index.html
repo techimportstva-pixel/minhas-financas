@@ -185,6 +185,11 @@ main{padding:22px 32px}
 #telaCupom{max-width:1200px;columns:2;column-gap:18px}
 #telaCupom>*{break-inside:avoid}
 }
+.lchk{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.lchk button{border:1px solid var(--line);background:none;color:inherit;border-radius:10px;padding:7px 12px;margin-left:6px;font-weight:600}
+.lchk button.sim{background:#15803d;border-color:#15803d;color:#fff}
+.lchk button.nao{background:#b91c1c;border-color:#b91c1c;color:#fff}
+.campo{display:block;box-sizing:border-box;width:100%;padding:13px 14px;margin:6px 0 10px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:inherit;font-size:16px}
 </style>
 </head>
 <body>
@@ -315,7 +320,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const idx=m=>{const[a,b]=m.split("-").map(Number);return a*12+b-1};
 const ym=i=>Math.floor(i/12)+"-"+String(i%12+1).padStart(2,"0");
 function lerValor(s){s=s.replace(/[^\d,.]/g,"");if(s.includes(","))s=s.replace(/\./g,"").replace(",",".");else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,"");return Math.round(parseFloat(s)*100)/100}
-let orcs=[],orcId=null,filtroCli="Todos",db=null,gastos=[],pagos={},edG=null,pgG=null,eu="",ok={g:false};
+let recs=[],orcs=[],orcId=null,filtroCli="Todos",db=null,gastos=[],pagos={},edG=null,pgG=null,eu="",ok={g:false};
 let aps=[],forns=[],caixas=[],edD=null,abaG="home",pilha=[],sel=null,filtro="Todos",busca="",cupons=[],loja={},ci=[],cupomPronto=null,acs=[],buscaAc="",filtroAc="Todas",mesG,aberto=null,edA=null,edF=null,confirma=null;
 const dia=()=>{const d=new Date();return ym(d.getFullYear()*12+d.getMonth())+"-"+String(d.getDate()).padStart(2,"0")};
 const dBR=s=>s?s.split("-").reverse().join("/"):"";
@@ -557,13 +562,13 @@ const soma=a=>tot(a,x=>x.valor);
 Object.assign(TITULOS,{home:"Início",gastos:"Gastos e dívidas",menu:"Menu",estoque:"Estoque",caixa:"Caixa da loja"});
 const homeAntiga=TELAS.home;
 TELAS.home=()=>{const g=gastosDoMes(mesG),aberto=g.filter(x=>!pagos[chavePg(x.id)]);
-  return homeAntiga().replace(/<button class="vbox" data-ir="valor">[\s\S]*?<\/button>/,'').replace('<div class="kpis">',`<button class="gcard" data-ir="gastos"><i>💳</i><span><b>A pagar em ${MESES[idx(mesG)%12]}</b><small>${aberto.length} em aberto</small></span><b>${fmt(soma(aberto))}</b></button><div class="kpis">`)};
+  return homeAntiga().replace(/<button class="vbox" data-ir="valor">[\s\S]*?<\/button>/,'').replace('<div class="kpis">',`${abertos().length?gcard("📥","A receber",abertos().length+" em aberto",fmt(tot(abertos(),x=>x.valor)),'data-ir="receber"'):""}${baixos().length?gcard("⚠️","Estoque baixo",baixos().length+" acessórios acabando","",'data-ir="vendidos"'):""}<button class="gcard" data-ir="gastos"><i>💳</i><span><b>A pagar em ${MESES[idx(mesG)%12]}</b><small>${aberto.length} em aberto</small></span><b>${fmt(soma(aberto))}</b></button><div class="kpis">`)};
 TELAS.gastos=()=>{const g=gastosDoMes(mesG),aberto=g.filter(x=>!pagos[chavePg(x.id)]);
   return `<div class="vbox"><small>Falta pagar no mês</small><b>${fmt(soma(aberto))}</b><small>Total do mês ${fmt(soma(g))}</small></div><button class="acaoG" data-novo="gasto">＋ Novo gasto ou dívida</button>`+
   lista(g.map(x=>{const p=pagos[chavePg(x.id)];return `<div class="gasto"><span data-eg="${esc(x.id)}">${esc(x.desc)}<small>${esc([x.onde,x.info,p&&"pago "+dBR(p.data).slice(0,5)+" por "+p.por].filter(Boolean).join(" · "))}</small></span><em>${fmt(x.valor)}</em><button class="${p?"feito":""}" ${p?"data-despagar":"data-pagar"}="${esc(x.id)}">${p?"Desfazer":"Pagar"}</button></div>`}).join(""),"Nada neste mês")};
 TELAS.lucros=()=>{const v=vendasDoMes(),g=gastosDoMes(mesG),lb=tot(v,lucroV),gt=soma(g),sc=v.filter(x=>x.custo==null).length;
   return `<div class="vbox${lb-gt>0?" alvo":""}"><small>Resultado do mês (lucro − gastos)</small><b>${fmt(lb-gt)}</b></div><div class="kpis">${kpi("Vendas",fmt(tot(v,x=>x.valor)),"","vendas")}${kpi("Custo dos vendidos",fmt(tot(v,x=>x.custo)),sc?sc+" sem custo":"")}${kpi("Gastos das vendas",fmt(tot(v,x=>x.gasto)),"")}${kpi("Lucro das vendas",fmt(lb),"")}${kpi("Gastos da loja",fmt(gt),"","gastos")}</div>`};
-TELAS.menu=()=>[["vendas","🛍️","Vendas"],["gastos","💳","Gastos e dívidas"],["lucros","📈","Lucros"],["valor","🏦","Valor da empresa"],["forn","🚚","Fornecedores"],["cupons","🧾","Cupons emitidos"],["orcamentos","📝","Orçamentos"],["clientes","👥","Clientes e pós-venda"],["calc","🧮","Calculadora da maquininha"],["loja","🏪","Dados da loja"]].map(([t,i,n])=>gcard(i,n,"","",`data-ir="${t}"`)).join("")+`<button class="acaoG sec" data-acao="sair">Sair deste aparelho</button>`;
+TELAS.menu=()=>[["vendas","🛍️","Vendas"],["gastos","💳","Gastos e dívidas"],["lucros","📈","Lucros"],["valor","🏦","Valor da empresa"],["forn","🚚","Fornecedores"],["cupons","🧾","Cupons emitidos"],["orcamentos","📝","Orçamentos"],["clientes","👥","Clientes e pós-venda"],["vendidos","🏆","Mais vendidos"],["receber","📥","Contas a receber"],["fechamento","📊","Fechamento por pagamento"],["calc","🧮","Calculadora da maquininha"],["loja","🏪","Dados da loja"]].map(([t,i,n])=>gcard(i,n,"","",`data-ir="${t}"`)).join("")+`<button class="acaoG sec" data-acao="sair">Sair deste aparelho</button>`;
 
 /* busca geral */
 const plano=s=>String(s??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
@@ -646,6 +651,103 @@ $("gestao").addEventListener("click",e=>{const b=e.target.closest("button");if(!
     if(d.acao=="virar")virarVenda(o);else if(d.acao=="zaporc")window.open(zapLink(o.campos.cFone,textoOrc(o)),"_blank");
     else if(confirma!=="o"+o.id){confirma="o"+o.id;b.textContent="Confirmar?"}else lote([{op:"del",id:o.id}],"Orçamento apagado",voltarG)}});
 
+/* checklist de seminovo */
+const CHK=["Tela sem trinca e toque funcionando","Face ID / Touch ID","Câmera traseira e flash","Câmera frontal","Microfone","Alto-falantes","Botões e chave silencioso","Carrega no cabo","Wi-Fi e Bluetooth","Chip, sinal e ligação","Vibração e sensores","iCloud saiu e Buscar iPhone desligado","Sem aviso de peça não original","Carcaça e tampa traseira","IMEI confere com o aparelho"];
+let chkD=null;
+const resumoChk=a=>{const v=Object.values(a?.chk||{}),ok=v.filter(x=>x=="ok").length,ru=v.filter(x=>x=="ruim").length;return ok+ru?ok+" ok · "+ru+" com defeito · "+(CHK.length-ok-ru)+" sem testar":"ainda não feito"};
+TELAS.check=()=>{const a=aps.find(a=>a.id==sel);if(!a)return lista("","Aparelho não encontrado");
+  if(!chkD||chkD.id!=a.id)chkD={id:a.id,chk:{...a.chk},obs:a.chkObs||""};
+  return `<div class="vbox"><small>${esc(a.imei?"IMEI "+a.imei:"sem IMEI")}</small><b style="font-size:22px">${esc(titulo(a))}</b><small>${resumoChk({chk:chkD.chk})}</small></div>
+  <div class="ficha">${CHK.map(n=>`<p class="lchk"><span>${n}</span><span><button data-chk="${n}" data-v="ok" class="${chkD.chk[n]=="ok"?"sim":""}">OK</button><button data-chk="${n}" data-v="ruim" class="${chkD.chk[n]=="ruim"?"nao":""}">Defeito</button></span></p>`).join("")}</div>
+  <input id="chkObs" class="campo" placeholder="Observação do teste" value="${esc(chkD.obs)}">
+  <div class="fichaB"><button class="acaoG" data-acao="salvarchk">Salvar checklist</button></div>`};
+const telaAp=TELAS.aparelho;
+TELAS.aparelho=()=>{const a=aps.find(a=>a.id==sel),base=telaAp();if(!a)return base;
+  return base+`<div class="fichaB"><button class="acaoG sec" data-acao="abrirchk">✅ Checklist: ${resumoChk(a)}</button>${a.troca&&cupons.some(c=>c.id==a.troca)?`<button class="acaoG sec" data-acao="termoap">📄 Termo do aparelho na troca (PDF)</button>`:""}</div>`};
+
+/* termo do aparelho recebido na troca */
+function textoTermo(c){const l=c.loja||dadosLoja(),x=(v,n)=>v&&String(v).trim()?v:"_".repeat(n);
+  return [`Eu, ${x(c.cliente!="Consumidor"&&c.cliente,40)}, CPF ${x(c.cpf,18)}, telefone ${x(c.fone,18)}, residente em ${x(c.end,45)}, entrego à ${l.nome}${l.cnpj?", CNPJ "+l.cnpj:""}, o aparelho descrito abaixo, pelo valor de ${fmt(c.trocaValor)}, como parte do pagamento da compra do cupom nº ${c.num}.`,
+  `Aparelho: ${x(c.troca,50)}`,...(c.trocaNova?.imei?[]:["IMEI: "+"_".repeat(30)]),
+  "Declaro que:",
+  "1. Sou o dono do aparelho e posso vendê-lo ou entregá-lo na troca.",
+  "2. O aparelho tem origem lícita e não é produto de furto, roubo ou perda.",
+  "3. Não há bloqueio de IMEI, financiamento em aberto ou outra restrição que eu conheça.",
+  "4. Saí da minha conta Apple (iCloud) e desativei o Buscar iPhone.",
+  "5. Já fiz cópia dos meus dados e autorizo a loja a apagar o conteúdo do aparelho.",
+  "Se for constatado que alguma destas declarações é falsa, comprometo-me a devolver à loja o valor recebido pelo aparelho e a responder pelos prejuízos causados."]}
+function termoPDF(c){if(!window.jspdf?.jsPDF)return aviso("O gerador de PDF não carregou. Confira a internet e reabra o app.");
+  const d=new window.jspdf.jsPDF({unit:"mm",format:"a4"}),l=c.loja||dadosLoja();let y=22;
+  const p=(t,sz=11,b=false,g=3)=>{d.setFont("helvetica",b?"bold":"normal");d.setFontSize(sz);const ls=d.splitTextToSize(t,170);d.text(ls,20,y);y+=ls.length*sz*.45+g};
+  p(l.nome,15,true,1);p([l.cnpj&&"CNPJ "+l.cnpj,l.end,l.zap].filter(Boolean).join(" · "),9,false,8);
+  p("Termo de entrega de aparelho na troca",13,true,7);for(const t of textoTermo(c))p(t);
+  y+=8;p("Local e data: ______________________, "+dBR(c.data),11,false,18);
+  p("_________________________________\nCliente",11,false,14);p("_________________________________\n"+l.nome);
+  d.save("Termo troca cupom "+c.num+".pdf")}
+const telaPronto=TELAS.pronto;
+TELAS.pronto=()=>{const c=cupomPronto,base=telaPronto();if(!c)return base;
+  return base+`<div class="fichaB">${c.trocaValor?`<button class="acaoG sec" data-acao="termo">📄 Termo do aparelho na troca (PDF)</button>`:""}<button class="acaoG sec" data-acao="fiado">📥 Ficou devendo? Anotar conta a receber</button></div>`};
+
+/* fechamento por forma de pagamento */
+function fechamento(){const m={},add=(f,v,t=0)=>{const x=m[f]||(m[f]={f,n:0,v:0,t:0});x.n++;x.v=cent(x.v+v);x.t=cent(x.t+t)};let troca=0;
+  for(const c of cupons){if(c.data.slice(0,7)!=mesG)continue;const resto=cent(restoC(c)),cart=f=>String(f).startsWith("Cartão");
+    if(c.entrada)add(c.entradaForma,c.entrada,cart(c.entradaForma)&&!(resto&&cart(c.pag))?c.taxa||0:0);
+    if(resto>0)add(c.pag,resto,cart(c.pag)?c.taxa||0:0);troca=cent(troca+(c.trocaValor||0))}
+  for(const a of aps)if(a.venda&&!a.cupom&&(a.vendidoEm||"").slice(0,7)==mesG)add("Venda sem cupom",a.venda);
+  return {l:Object.values(m).sort((a,b)=>b.v-a.v),troca}}
+TELAS.fechamento=()=>{const{l,troca}=fechamento(),v=tot(l,x=>x.v),t=tot(l,x=>x.t);
+  return `<div class="vbox"><small>Recebido nas vendas do mês, já sem taxas</small><b>${fmt(cent(v-t))}</b><small>Bruto ${fmt(v)} · taxas ${fmt(t)}${troca?" · em aparelhos na troca "+fmt(troca):""}</small></div>`+
+  lista(l.map(x=>`<div class="gasto"><span>${esc(x.f)}<small>${x.n} recebimento${x.n==1?"":"s"}${x.t?" · taxa "+fmt(x.t)+" · líquido "+fmt(cent(x.v-x.t)):""}</small></span><em>${fmt(x.v)}</em></div>`).join(""),"Nenhuma venda neste mês")+
+  `<div class="sub"><span>Não entram despesas nem o que foi anotado em A receber.</span></div>`};
+
+/* contas a receber */
+let recD={cliente:"",fone:"",desc:"",valor:"",venc:""},recConta="";
+const recebido=x=>pagos["rc-"+x.id];
+const abertos=()=>recs.filter(x=>!recebido(x)).sort((a,b)=>(a.venc||"9").localeCompare(b.venc||"9"));
+TELAS.receber=()=>{const a=abertos(),f=recs.filter(recebido),h=dia(),
+  it=x=>{const p=recebido(x);return itemLista(`data-rec="${esc(x.id)}"`,p?"✔️":x.venc&&x.venc<h?"⚠️":"📥",x.cliente,[x.desc,p?"recebido "+dBR(p.data):x.venc&&(x.venc<h?"venceu ":"vence ")+dBR(x.venc)].filter(Boolean).join(" · "),fmt(x.valor))};
+  return `<div class="vbox"><small>Falta receber</small><b>${fmt(tot(a,x=>x.valor))}</b><small>${a.filter(x=>x.venc&&x.venc<h).length} atrasada(s)</small></div><button class="acaoG" data-acao="novorec">＋ Nova conta a receber</button>`+
+  lista(a.map(it).join(""),"Ninguém devendo")+(f.length?`<div class="sub"><span>Recebidas</span></div>`+lista(f.map(it).join("")):"")};
+TELAS.novorec=()=>`<div class="ficha form">${[["cliente","Quem deve","text"],["fone","Telefone","tel"],["desc","Do que é","text"],["valor","Valor (R$)","text"],["venc","Vai pagar em","date"]].map(([k,n,t])=>`<label>${n}<input class="campo" data-r="${k}" type="${t}" value="${esc(recD[k])}"></label>`).join("")}</div><div class="fichaB"><button class="acaoG" data-acao="salvarrec">Salvar</button></div>`;
+TELAS.rec=()=>{const x=recs.find(x=>x.id==sel);if(!x)return lista("","Conta não encontrada");const p=recebido(x);
+  return `<div class="vbox"><small>${esc([x.desc,x.venc&&"vence "+dBR(x.venc)].filter(Boolean).join(" · "))}</small><b>${fmt(x.valor)}</b><small>${esc(x.cliente)}</small></div><div class="fichaB">`+
+  (p?`<div class="sub"><span>Recebido em ${dBR(p.data)} por ${esc(p.por||"")}</span></div><button class="acaoG sec" data-acao="desreceber">${confirma=="u"+x.id?"Confirmar?":"Desfazer recebimento"}</button>`
+  :`<select id="recConta" class="campo">${opcoesCaixa("Onde o dinheiro caiu…","Não somar no caixa")}</select><button class="acaoG" data-acao="receber">Recebi</button>${x.fone?`<button class="acaoG sec" data-acao="cobrar">💬 Lembrar no WhatsApp</button>`:""}<button class="acaoG sec" data-acao="delrec">${confirma=="r"+x.id?"Confirmar?":"Apagar conta"}</button>`)+`</div>`};
+
+/* mais vendidos e estoque baixo */
+const MINIMO=1;let periodo="Mês";
+const baixos=()=>acs.filter(a=>a.qtd!=null&&a.qtd<=MINIMO).sort((a,b)=>a.qtd-b.qtd);
+function ranking(){const m={},no=d=>periodo=="Tudo"||(d||"").slice(0,7)==mesG,add=(n,q,v)=>{const k=plano(n).trim(),x=m[k]||(m[k]={n,q:0,v:0});x.q+=q;x.v=cent(x.v+v)};
+  for(const c of cupons)if(no(c.data))for(const i of c.itens)add(i.desc,i.qtd,i.qtd*i.valor);
+  for(const a of aps)if(a.venda&&!a.cupom&&no(a.vendidoEm))add(titulo(a),1,a.venda);
+  return Object.values(m).sort((a,b)=>b.q-a.q||b.v-a.v)}
+TELAS.vendidos=()=>{const l=ranking().slice(0,20),b=baixos();
+  return `<div class="chips">${["Mês","Tudo"].map(p=>`<button data-per="${p}" class="${periodo==p?"on":""}">${p=="Mês"?"Só o mês":"Desde o começo"}</button>`).join("")}</div>`+
+  lista(l.map((x,n)=>`<div class="gasto"><span>${n+1}º ${esc(x.n)}<small>${x.q} vendido${x.q==1?"":"s"}</small></span><em>${fmt(x.v)}</em></div>`).join(""),"Nada vendido no período")+
+  `<div class="sub"><span>Acessórios acabando (${MINIMO} ou menos) · ${b.length}</span></div>`+lista(b.map(a=>itemLista(`data-ac="${esc(a.id)}"`,"🎧",nomeAc(a),a.qtd+" em estoque","")).join(""),"Nenhum")};
+
+Object.assign(TITULOS,{check:"Checklist do seminovo",fechamento:"Fechamento por pagamento",receber:"Contas a receber",novorec:"Nova conta a receber",rec:"Conta a receber",vendidos:"Mais vendidos"});
+$("gestao").addEventListener("input",e=>{const t=e.target;if(t.id=="chkObs")chkD.obs=t.value;else if(t.dataset.r)recD[t.dataset.r]=t.value});
+$("gestao").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset,a=d.acao;
+  if(d.chk){chkD.chk[d.chk]=chkD.chk[d.chk]==d.v?"":d.v;renderG()}
+  else if(a=="abrirchk"){chkD=null;ir("check",sel)}
+  else if(a=="salvarchk")lote([{op:"campos",id:chkD.id,campos:{chk:chkD.chk,chkObs:chkD.obs.trim(),chkEm:dia(),chkPor:eu}}],"Checklist salvo",()=>{chkD=null;voltarG()});
+  else if(a=="termo")termoPDF(cupomPronto);
+  else if(a=="termoap"){const x=aps.find(x=>x.id==sel);termoPDF(cupons.find(c=>c.id==x.troca))}
+  else if(a=="novorec"){recD={cliente:"",fone:"",desc:"",valor:"",venc:""};ir("novorec")}
+  else if(a=="fiado"){const c=cupomPronto;recD={cliente:c.cliente=="Consumidor"?"":c.cliente,fone:c.fone||"",desc:"Cupom nº "+c.num,valor:"",venc:""};ir("novorec")}
+  else if(a=="salvarrec"){const v=lerValor(recD.valor);if(!recD.cliente.trim())return aviso("Digite quem deve.");if(!(v>0))return aviso("Digite o valor.");
+    const id="rec"+novoId(),x={cliente:recD.cliente.trim(),fone:recD.fone.trim(),desc:recD.desc.trim(),valor:v,venc:recD.venc,data:dia(),por:eu};
+    lote([{op:"set",id,row:reg("@REC",x,v)}],"Conta anotada",()=>irTela("receber"))}
+  else if(d.per){periodo=d.per;renderG()}
+  else if(d.rec){confirma=null;ir("rec",d.rec)}
+  else if(["receber","desreceber","delrec","cobrar"].includes(a)){const x=recs.find(x=>x.id==sel);if(!x)return;const k="rc-"+x.id,p=pagos[k];
+    if(a=="cobrar")window.open(zapLink(x.fone,"Oi "+x.cliente.split(" ")[0]+", tudo bem? Aqui é da Tech Imports. Passando para lembrar do valor de "+fmt(x.valor)+(x.venc?", com vencimento em "+dBR(x.venc):"")+"."),"_blank");
+    else if(a=="receber"){const conta=$("recConta").value;if(!conta)return aviso("Escolha onde o dinheiro caiu.");
+      lote([{op:"existe",id:x.id},{op:"novo",id:k,row:reg("@PAGO",{conta,valor:x.valor,data:dia(),por:eu},x.valor)},...mover(conta,x.valor)],"Recebido",voltarG)}
+    else if(a=="desreceber"){if(confirma!=="u"+x.id){confirma="u"+x.id;b.textContent="Confirmar?";return}lote([{op:"existe",id:k},...mover(p.conta,-p.valor),{op:"del",id:k}],"Desfeito")}
+    else{if(confirma!=="r"+x.id){confirma="r"+x.id;b.textContent="Confirmar?";return}lote([{op:"del",id:x.id}],"Conta apagada",voltarG)}}});
+
 /* desenho */
 function renderG(){
   if(!TELAS[abaG]&&abaG!="cupom")abaG="home";
@@ -659,7 +761,7 @@ function renderG(){
   if(abaG=="loja"&&f&&f.tagName=="INPUT")return;
   $("gestao").dataset.t=abaG;$("gestao").innerHTML=TELAS[abaG]()}
 function render(){$("mesNome").textContent=MESES[idx(mesG)%12]+" "+mesG.slice(0,4);
-  $("barraMes").hidden=!["home","vendas","lucros","gastos"].includes(abaG);$("quem").textContent=eu?"👤 "+eu:"Entrar";
+  $("barraMes").hidden=!["home","vendas","lucros","gastos","fechamento","vendidos"].includes(abaG);$("quem").textContent=eu?"👤 "+eu:"Entrar";
   renderG();marcaMenu()}
 
 /* gravação: tudo vai em lote, conferido pelo Google antes de salvar */
@@ -841,9 +943,9 @@ document.querySelectorAll("[data-nav]").forEach(b=>b.onclick=()=>irTela(b.datase
 
 /* menu do computador, F1 a F9 */
 const MENU=[["F9","🏠","Início","home"],
-  ["F1","🧾","Gerar venda","cupom","Vendas"],["F4","🛍️","Vendas do mês","vendas"],["","🗂️","Cupons emitidos","cupons"],["","📝","Orçamentos","orcamentos"],["","👥","Clientes","clientes"],
+  ["F1","🧾","Gerar venda","cupom","Vendas"],["F4","🛍️","Vendas do mês","vendas"],["","🗂️","Cupons emitidos","cupons"],["","📝","Orçamentos","orcamentos"],["","👥","Clientes","clientes"],["","🏆","Mais vendidos","vendidos"],
   ["F3","📦","Estoque","estoque","Estoque"],["F2","➕","Comprei um iPhone",()=>{irTela("iphones");abrirAp()}],["F7","🚚","Fornecedores","forn"],
-  ["F5","💰","Caixa","caixa","Financeiro"],["F8","💳","Gastos e dívidas","gastos"],["F6","📈","Lucros","lucros"],["","🏦","Valor da empresa","valor"],["","🧮","Calculadora","calc"],
+  ["F5","💰","Caixa","caixa","Financeiro"],["F8","💳","Gastos e dívidas","gastos"],["F6","📈","Lucros","lucros"],["","🏦","Valor da empresa","valor"],["","📥","A receber","receber"],["","📊","Fechamento","fechamento"],["","🧮","Calculadora","calc"],
   ["","🏪","Dados da loja","loja","Loja"]];
 MENU.forEach(([k,i,n,f,grupo])=>{if(grupo){const t=document.createElement("small");t.textContent=grupo;$("atalhos").append(t)}const b=document.createElement("button");b.type="button";b.innerHTML=`<i>${i}</i><span>${n}</span>${k?`<kbd>${k}</kbd>`:""}`;b.onclick=()=>typeof f=="string"?irTela(f):f();$("atalhos").append(b)});
 function marcaMenu(){MENU.forEach((m,n)=>$("atalhos").querySelectorAll("button")[n].classList.toggle("on",m[3]==abaG||m[3]=="cupom"&&abaG=="pronto"));
@@ -860,8 +962,8 @@ let cfg=null;try{cfg=JSON.parse(localStorage.getItem(K))}catch(_){}
 async function api(c,acao,extra){
   const r=await fetch(c.url,{method:"POST",body:JSON.stringify({senha:c.senha,acao,...extra})});
   const j=await r.json();if(!j.ok)throw new Error(j.erro||"erro");return j}
-function aplicar(j){gastos=[];pagos={};aps=[];forns=[];caixas=[];cupons=[];loja={};acs=[];orcs=[];
-  const onde={"@EMP":aps,"@FORN":forns,"@CAIXA":caixas,"@CUPOM":cupons,"@ACES":acs,"@ORC":orcs};
+function aplicar(j){gastos=[];pagos={};aps=[];forns=[];caixas=[];cupons=[];loja={};acs=[];orcs=[];recs=[];
+  const onde={"@EMP":aps,"@FORN":forns,"@CAIXA":caixas,"@CUPOM":cupons,"@ACES":acs,"@ORC":orcs,"@REC":recs};
   for(const x of j.lancamentos){
     if(x.cartao.startsWith("@")){let d;try{d={...JSON.parse(x.desc),id:x.id}}catch(_){continue}
       if(x.cartao=="@LOJA")loja=d;else if(x.cartao=="@PAGO")pagos[x.id]=d;else onde[x.cartao]?.push(d)}

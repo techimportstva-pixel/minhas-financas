@@ -320,7 +320,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const idx=m=>{const[a,b]=m.split("-").map(Number);return a*12+b-1};
 const ym=i=>Math.floor(i/12)+"-"+String(i%12+1).padStart(2,"0");
 function lerValor(s){s=s.replace(/[^\d,.]/g,"");if(s.includes(","))s=s.replace(/\./g,"").replace(",",".");else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,"");return Math.round(parseFloat(s)*100)/100}
-let recs=[],orcs=[],orcId=null,filtroCli="Todos",db=null,gastos=[],pagos={},edG=null,pgG=null,eu="",ok={g:false};
+let compras=[],recs=[],orcs=[],orcId=null,filtroCli="Todos",db=null,gastos=[],pagos={},edG=null,pgG=null,eu="",ok={g:false};
 let aps=[],forns=[],caixas=[],edD=null,abaG="home",pilha=[],sel=null,filtro="Todos",busca="",cupons=[],loja={},ci=[],cupomPronto=null,acs=[],buscaAc="",filtroAc="Todas",mesG,aberto=null,edA=null,edF=null,confirma=null;
 const dia=()=>{const d=new Date();return ym(d.getFullYear()*12+d.getMonth())+"-"+String(d.getDate()).padStart(2,"0")};
 const dBR=s=>s?s.split("-").reverse().join("/"):"";
@@ -562,13 +562,13 @@ const soma=a=>tot(a,x=>x.valor);
 Object.assign(TITULOS,{home:"Início",gastos:"Gastos e dívidas",menu:"Menu",estoque:"Estoque",caixa:"Caixa da loja"});
 const homeAntiga=TELAS.home;
 TELAS.home=()=>{const g=gastosDoMes(mesG),aberto=g.filter(x=>!pagos[chavePg(x.id)]);
-  return homeAntiga().replace(/<button class="vbox" data-ir="valor">[\s\S]*?<\/button>/,'').replace('<div class="kpis">',`${abertos().length?gcard("📥","A receber",abertos().length+" em aberto",fmt(tot(abertos(),x=>x.valor)),'data-ir="receber"'):""}${baixos().length?gcard("⚠️","Estoque baixo",baixos().length+" acessórios acabando","",'data-ir="vendidos"'):""}<button class="gcard" data-ir="gastos"><i>💳</i><span><b>A pagar em ${MESES[idx(mesG)%12]}</b><small>${aberto.length} em aberto</small></span><b>${fmt(soma(aberto))}</b></button><div class="kpis">`)};
+  return homeAntiga().replace(/<button class="vbox" data-ir="valor">[\s\S]*?<\/button>/,'').replace('<div class="kpis">',`${compras.length?gcard("🛒","Vou comprar",compras.length+" aparelho(s)",fmt(tot(compras,x=>x.custo)),'data-ir="compras"'):""}${abertos().length?gcard("📥","A receber",abertos().length+" em aberto",fmt(tot(abertos(),x=>x.valor)),'data-ir="receber"'):""}${baixos().length?gcard("⚠️","Estoque baixo",baixos().length+" acessórios acabando","",'data-ir="vendidos"'):""}<button class="gcard" data-ir="gastos"><i>💳</i><span><b>A pagar em ${MESES[idx(mesG)%12]}</b><small>${aberto.length} em aberto</small></span><b>${fmt(soma(aberto))}</b></button><div class="kpis">`)};
 TELAS.gastos=()=>{const g=gastosDoMes(mesG),aberto=g.filter(x=>!pagos[chavePg(x.id)]);
   return `<div class="vbox"><small>Falta pagar no mês</small><b>${fmt(soma(aberto))}</b><small>Total do mês ${fmt(soma(g))}</small></div><button class="acaoG" data-novo="gasto">＋ Novo gasto ou dívida</button>`+
   lista(g.map(x=>{const p=pagos[chavePg(x.id)];return `<div class="gasto"><span data-eg="${esc(x.id)}">${esc(x.desc)}<small>${esc([x.onde,x.info,p&&"pago "+dBR(p.data).slice(0,5)+" por "+p.por].filter(Boolean).join(" · "))}</small></span><em>${fmt(x.valor)}</em><button class="${p?"feito":""}" ${p?"data-despagar":"data-pagar"}="${esc(x.id)}">${p?"Desfazer":"Pagar"}</button></div>`}).join(""),"Nada neste mês")};
 TELAS.lucros=()=>{const v=vendasDoMes(),g=gastosDoMes(mesG),lb=tot(v,lucroV),gt=soma(g),sc=v.filter(x=>x.custo==null).length;
   return `<div class="vbox${lb-gt>0?" alvo":""}"><small>Resultado do mês (lucro − gastos)</small><b>${fmt(lb-gt)}</b></div><div class="kpis">${kpi("Vendas",fmt(tot(v,x=>x.valor)),"","vendas")}${kpi("Custo dos vendidos",fmt(tot(v,x=>x.custo)),sc?sc+" sem custo":"")}${kpi("Gastos das vendas",fmt(tot(v,x=>x.gasto)),"")}${kpi("Lucro das vendas",fmt(lb),"")}${kpi("Gastos da loja",fmt(gt),"","gastos")}</div>`};
-TELAS.menu=()=>[["vendas","🛍️","Vendas"],["gastos","💳","Gastos e dívidas"],["lucros","📈","Lucros"],["valor","🏦","Valor da empresa"],["forn","🚚","Fornecedores"],["cupons","🧾","Cupons emitidos"],["orcamentos","📝","Orçamentos"],["clientes","👥","Clientes e pós-venda"],["vendidos","🏆","Mais vendidos"],["receber","📥","Contas a receber"],["fechamento","📊","Fechamento por pagamento"],["calc","🧮","Calculadora da maquininha"],["loja","🏪","Dados da loja"]].map(([t,i,n])=>gcard(i,n,"","",`data-ir="${t}"`)).join("")+`<button class="acaoG sec" data-acao="sair">Sair deste aparelho</button>`;
+TELAS.menu=()=>[["vendas","🛍️","Vendas"],["gastos","💳","Gastos e dívidas"],["lucros","📈","Lucros"],["valor","🏦","Valor da empresa"],["forn","🚚","Fornecedores"],["cupons","🧾","Cupons emitidos"],["orcamentos","📝","Orçamentos"],["clientes","👥","Clientes e pós-venda"],["vendidos","🏆","Mais vendidos"],["compras","🛒","Vou comprar"],["receber","📥","Contas a receber"],["fechamento","📊","Fechamento por pagamento"],["calc","🧮","Calculadora da maquininha"],["loja","🏪","Dados da loja"]].map(([t,i,n])=>gcard(i,n,"","",`data-ir="${t}"`)).join("")+`<button class="acaoG sec" data-acao="sair">Sair deste aparelho</button>`;
 
 /* busca geral */
 const plano=s=>String(s??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
@@ -655,7 +655,7 @@ $("gestao").addEventListener("click",e=>{const b=e.target.closest("button");if(!
 const CHK=["Tela sem trinca e toque funcionando","Face ID / Touch ID","Câmera traseira e flash","Câmera frontal","Microfone","Alto-falantes","Botões e chave silencioso","Carrega no cabo","Wi-Fi e Bluetooth","Chip, sinal e ligação","Vibração e sensores","iCloud saiu e Buscar iPhone desligado","Sem aviso de peça não original","Carcaça e tampa traseira","IMEI confere com o aparelho"];
 let chkD=null;
 const resumoChk=a=>{const v=Object.values(a?.chk||{}),ok=v.filter(x=>x=="ok").length,ru=v.filter(x=>x=="ruim").length;return ok+ru?ok+" ok · "+ru+" com defeito · "+(CHK.length-ok-ru)+" sem testar":"ainda não feito"};
-TELAS.check=()=>{const a=aps.find(a=>a.id==sel);if(!a)return lista("","Aparelho não encontrado");
+TELAS.check=()=>{const a=aps.find(a=>a.id==sel)||compras.find(a=>a.id==sel);if(!a)return lista("","Aparelho não encontrado");
   if(!chkD||chkD.id!=a.id)chkD={id:a.id,chk:{...a.chk},obs:a.chkObs||""};
   return `<div class="vbox"><small>${esc(a.imei?"IMEI "+a.imei:"sem IMEI")}</small><b style="font-size:22px">${esc(titulo(a))}</b><small>${resumoChk({chk:chkD.chk})}</small></div>
   <div class="ficha">${CHK.map(n=>`<p class="lchk"><span>${n}</span><span><button data-chk="${n}" data-v="ok" class="${chkD.chk[n]=="ok"?"sim":""}">OK</button><button data-chk="${n}" data-v="ruim" class="${chkD.chk[n]=="ruim"?"nao":""}">Defeito</button></span></p>`).join("")}</div>
@@ -676,14 +676,15 @@ function textoTermo(c){const l=c.loja||dadosLoja(),x=(v,n)=>v&&String(v).trim()?
   "4. Saí da minha conta Apple (iCloud) e desativei o Buscar iPhone.",
   "5. Já fiz cópia dos meus dados e autorizo a loja a apagar o conteúdo do aparelho.",
   "Se for constatado que alguma destas declarações é falsa, comprometo-me a devolver à loja o valor recebido pelo aparelho e a responder pelos prejuízos causados."]}
-function termoPDF(c){if(!window.jspdf?.jsPDF)return aviso("O gerador de PDF não carregou. Confira a internet e reabra o app.");
-  const d=new window.jspdf.jsPDF({unit:"mm",format:"a4"}),l=c.loja||dadosLoja();let y=22;
+function pdfAssinar(titulo,pars,data,quem,arquivo,l=dadosLoja()){if(!window.jspdf?.jsPDF)return aviso("O gerador de PDF não carregou. Confira a internet e reabra o app.");
+  const d=new window.jspdf.jsPDF({unit:"mm",format:"a4"});let y=22;
   const p=(t,sz=11,b=false,g=3)=>{d.setFont("helvetica",b?"bold":"normal");d.setFontSize(sz);const ls=d.splitTextToSize(t,170);d.text(ls,20,y);y+=ls.length*sz*.45+g};
   p(l.nome,15,true,1);p([l.cnpj&&"CNPJ "+l.cnpj,l.end,l.zap].filter(Boolean).join(" · "),9,false,8);
-  p("Termo de entrega de aparelho na troca",13,true,7);for(const t of textoTermo(c))p(t);
-  y+=8;p("Local e data: ______________________, "+dBR(c.data),11,false,18);
-  p("_________________________________\nCliente",11,false,14);p("_________________________________\n"+l.nome);
-  d.save("Termo troca cupom "+c.num+".pdf")}
+  p(titulo,13,true,7);for(const t of pars)p(t);
+  y+=8;p("Local e data: ______________________, "+dBR(data),11,false,18);
+  p("_________________________________\n"+quem,11,false,14);p("_________________________________\n"+l.nome);
+  d.save(arquivo)}
+function termoPDF(c){pdfAssinar("Termo de entrega de aparelho na troca",textoTermo(c),c.data,"Cliente","Termo troca cupom "+c.num+".pdf",c.loja||dadosLoja())}
 const telaPronto=TELAS.pronto;
 TELAS.pronto=()=>{const c=cupomPronto,base=telaPronto();if(!c)return base;
   return base+`<div class="fichaB">${c.trocaValor?`<button class="acaoG sec" data-acao="termo">📄 Termo do aparelho na troca (PDF)</button>`:""}<button class="acaoG sec" data-acao="fiado">📥 Ficou devendo? Anotar conta a receber</button></div>`};
@@ -747,6 +748,49 @@ $("gestao").addEventListener("click",e=>{const b=e.target.closest("button");if(!
       lote([{op:"existe",id:x.id},{op:"novo",id:k,row:reg("@PAGO",{conta,valor:x.valor,data:dia(),por:eu},x.valor)},...mover(conta,x.valor)],"Recebido",voltarG)}
     else if(a=="desreceber"){if(confirma!=="u"+x.id){confirma="u"+x.id;b.textContent="Confirmar?";return}lote([{op:"existe",id:k},...mover(p.conta,-p.valor),{op:"del",id:k}],"Desfeito")}
     else{if(confirma!=="r"+x.id){confirma="r"+x.id;b.textContent="Confirmar?";return}lote([{op:"del",id:x.id}],"Conta apagada",voltarG)}}});
+
+/* vou comprar e recibo de compra de usado */
+let vdD=null;const sels={};
+const itemCompra=id=>compras.find(x=>x.id==id)||aps.find(x=>x.id==id);
+const CV=[["vNome","Nome de quem está vendendo","text"],["vCpf","CPF","text"],["vFone","Telefone","tel"],["vEnd","Endereço","text"],["imei","IMEI do aparelho","text"]];
+TELAS.compras=()=>`<div class="vbox"><small>Ainda vou pagar</small><b>${fmt(tot(compras,x=>x.custo))}</b><small>Não mexe no caixa nem no estoque até você pagar</small></div><button class="acaoG" data-acao="novacompra">＋ Anotar aparelho que vou comprar</button>`+
+  lista(compras.map(x=>itemLista(`data-compra="${esc(x.id)}"`,"🛒",titulo(x),[x.vNome,x.imei&&"IMEI "+x.imei].filter(Boolean).join(" · "),fmt(x.custo))).join(""),"Nada anotado");
+TELAS.compra=()=>{const x=compras.find(x=>x.id==sel);if(!x)return lista("","Não encontrado");
+  return `<div class="vbox"><small>Vou pagar</small><b>${fmt(x.custo)}</b><small>${esc(titulo(x))}${x.preco?" · vender por "+fmt(x.preco):""}</small></div>
+  <div class="fichaB"><button class="acaoG sec" data-acao="abrirchk">✅ Checklist: ${resumoChk(x)}</button><button class="acaoG sec" data-acao="abrirrecibo">📄 Recibo de compra (PDF)</button>
+  <label for="cpConta">Pago com</label><select id="cpConta" class="campo">${opcoesCaixa("Escolha de onde sai o dinheiro…","Não descontar do caixa")}</select>
+  <button class="acaoG" data-acao="paguei">Paguei: colocar no estoque</button><button class="acaoG sec" data-acao="delcompra">${confirma=="c"+x.id?"Confirmar?":"Desisti dessa compra"}</button></div>`};
+TELAS.recibo=()=>{const x=itemCompra(sel);if(!x)return lista("","Não encontrado");
+  if(!vdD||vdD.id!=x.id)vdD={id:x.id,...Object.fromEntries(CV.map(([k])=>[k,x[k]||""]))};
+  return `<div class="vbox"><small>${fmt(x.custo)}</small><b style="font-size:22px">${esc(titulo(x))}</b></div><div class="ficha">${CV.map(([k,n,t])=>`<label>${n}<input class="campo" data-vd="${k}" type="${t}" value="${esc(vdD[k])}"></label>`).join("")}</div><div class="fichaB"><button class="acaoG" data-acao="gerarrecibo">Salvar e gerar o PDF</button></div>`};
+function textoRecibo(x){const l=dadosLoja(),v=(t,n)=>t&&String(t).trim()?t:"_".repeat(n);
+  return [`Eu, ${v(x.vNome,40)}, CPF ${v(x.vCpf,18)}, telefone ${v(x.vFone,18)}, residente em ${v(x.vEnd,45)}, vendo à ${l.nome}${l.cnpj?", CNPJ "+l.cnpj:""}, o aparelho descrito abaixo, pelo valor de ${fmt(x.custo)}.`,
+  `Aparelho: ${titulo(x)}${x.bat?", bateria "+x.bat+"%":""}`,`IMEI: ${v(x.imei,30)}`,
+  "Declaro que:","1. Sou o dono do aparelho e posso vendê-lo.","2. O aparelho tem origem lícita e não é produto de furto, roubo ou perda.","3. Não há bloqueio de IMEI, financiamento em aberto ou outra restrição que eu conheça.","4. Saí da minha conta Apple (iCloud) e desativei o Buscar iPhone.","5. Já fiz cópia dos meus dados e autorizo a loja a apagar o conteúdo do aparelho.",
+  "Se for constatado que alguma destas declarações é falsa, comprometo-me a devolver à loja o valor recebido e a responder pelos prejuízos causados.",
+  "Forma de pagamento: ______________________    O recibo do valor vale quando o pagamento for feito."]}
+const telaAp2=TELAS.aparelho;
+TELAS.aparelho=()=>{const a=aps.find(a=>a.id==sel),base=telaAp2();if(!a||a.troca)return base;
+  return base+`<div class="fichaB">${a.cond!="Lacrado"?`<button class="acaoG sec" data-acao="abrirrecibo">📄 Recibo de compra (PDF)</button>`:""}${!a.venda&&a.pagoCom?`<button class="acaoG sec" data-acao="naopaguei">${confirma=="n"+a.id?"Confirmar? O dinheiro volta ao caixa":"🛒 Ainda não paguei: passar para Vou comprar"}</button>`:""}</div>`};
+Object.assign(TITULOS,{compras:"Vou comprar",compra:"Vou comprar",recibo:"Recibo de compra"});
+$("gestao").addEventListener("input",e=>{const t=e.target;if(t.dataset.vd)vdD[t.dataset.vd]=t.value;if(t.tagName=="SELECT"&&t.id)sels[t.id]=t.value});
+$("gestao").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset,a=d.acao;
+  if(d.compra){confirma=null;delete sels.cpConta;ir("compra",d.compra)}
+  else if(a=="novacompra"){abrirAp();$("aPg").value="comprar";$("aCond").value="Seminovo"}
+  else if(a=="abrirrecibo"){vdD=null;ir("recibo",sel)}
+  else if(a=="gerarrecibo"){const x=itemCompra(sel);if(!x)return;const{id,...campos}=vdD;for(const k in campos)campos[k]=campos[k].trim();
+    const doc={...x,...campos};
+    lote([{op:"campos",id,campos}],"Salvo",()=>pdfAssinar("Recibo de compra de aparelho usado",textoRecibo(doc),dia(),"Vendedor","Recibo de compra "+(doc.vNome||titulo(doc))+".pdf"))}
+  else if(a=="paguei"){const x=compras.find(x=>x.id==sel);if(!x)return;const conta=$("cpConta").value;if(!conta)return aviso("Escolha de onde saiu o dinheiro.");
+    const{id,...dados}=x;dados.compra=dia();dados.por=eu;if(conta!="nao")dados.pagoCom=conta,dados.pagoValor=x.custo;
+    lote([{op:"existe",id},{op:"novo",id:"cp"+id,row:reg("@EMP",dados,x.custo,dados.compra)},...mover(conta,-x.custo),{op:"del",id}],"Pago. Aparelho no estoque",()=>irTela("estoque"))}
+  else if(a=="delcompra"){if(confirma!=="c"+sel){confirma="c"+sel;b.textContent="Confirmar?";return}lote([{op:"del",id:sel}],"Apagado",voltarG)}
+  else if(a=="naopaguei"){const x=aps.find(x=>x.id==sel);if(!x)return;
+    if(confirma!=="n"+x.id){confirma="n"+x.id;b.textContent="Confirmar? O dinheiro volta ao caixa";return}
+    const{id,pagoCom,pagoValor,...dados}=x,novo="vc"+novoId();
+    lote([{op:"existe",id},...mover(pagoCom,pagoValor),{op:"set",id:novo,row:reg("@COMPRA",dados,x.custo)},{op:"del",id}],"Voltou ao caixa e foi para Vou comprar",()=>{irTela("compras")})}});
+const desenhoBase=renderG;
+renderG=function(){desenhoBase();for(const id in sels){const e=$(id);if(e&&sels[id])e.value=sels[id]}};
 
 /* desenho */
 function renderG(){
@@ -831,12 +875,13 @@ function abrirAp(a,forn){if(!ok.g)return aviso("Ainda conectando.");
   $("aForn").innerHTML=`<option value="">Não informado</option>`+forns.map(f=>`<option value="${esc(f.id)}">${esc(f.nome)}</option>`).join("");
   for(const[i,k]of[["aModelo","modelo"],["aGb","gb"],["aCor","cor"],["aObs","obs"],["aImei","imei"],["aSn","sn"],["aBat","bat"]])$(i).value=a?.[k]||"";
   $("aCond").value=a?.cond||"Lacrado";$("aForn").value=a?.forn||forn||"";
-  $("boxAPg").hidden=!!a;$("aPg").innerHTML=opcoesCaixa("Escolher…","Não descontar do caixa");
+  $("boxAPg").hidden=!!a;$("aPg").innerHTML=opcoesCaixa("Escolher…","Não descontar do caixa")+(a?"":`<option value="comprar">Vou comprar (ainda não paguei)</option>`);
   $("aCusto").value=a?txtV(a.custo):"";$("aData").value=a?a.compra||"":dia();$("aPreco").value=a?txtV(a.preco):"";$("fa").hidden=false}
 $("formA").onsubmit=e=>{e.preventDefault();const custo=lerValor($("aCusto").value);if(!(custo>0))return aviso("Digite o custo.");
   const d={modelo:$("aModelo").value.trim(),gb:$("aGb").value.trim(),cor:$("aCor").value.trim(),cond:$("aCond").value,forn:$("aForn").value,custo,compra:$("aData").value,obs:$("aObs").value.trim(),imei:$("aImei").value.trim(),sn:$("aSn").value.trim(),bat:Math.min(100,parseInt($("aBat").value)||0)||"",preco:lerValor($("aPreco").value)||0};
   if(edA)return lote([{op:"campos",id:edA.id,campos:d}],"Salvo");
   const conta=$("aPg").value;if(!conta)return aviso("Escolha com o que pagou.");
+  if(conta=="comprar")return lote([{op:"set",id:"vc"+novoId(),row:reg("@COMPRA",{...d,por:eu},custo)}],"Anotado em Vou comprar",()=>irTela("compras"));
   const id=refazer?.ops[0].op=="novo"?refazer.ops[0].id:novoId();if(conta!="nao")d.pagoCom=conta,d.pagoValor=custo;d.por=eu;
   lote([{op:"novo",id,row:reg("@EMP",d,custo,d.compra)},...mover(conta,-custo)],"Aparelho salvo",null,"ap"+id)};
 $("apagarA").onclick=()=>{if(confirma!=="a"){confirma="a";$("apagarA").textContent=edA.pagoCom?"Confirmar? O dinheiro volta ao caixa":"Confirmar?";return}
@@ -944,7 +989,7 @@ document.querySelectorAll("[data-nav]").forEach(b=>b.onclick=()=>irTela(b.datase
 /* menu do computador, F1 a F9 */
 const MENU=[["F9","🏠","Início","home"],
   ["F1","🧾","Gerar venda","cupom","Vendas"],["F4","🛍️","Vendas do mês","vendas"],["","🗂️","Cupons emitidos","cupons"],["","📝","Orçamentos","orcamentos"],["","👥","Clientes","clientes"],["","🏆","Mais vendidos","vendidos"],
-  ["F3","📦","Estoque","estoque","Estoque"],["F2","➕","Comprei um iPhone",()=>{irTela("iphones");abrirAp()}],["F7","🚚","Fornecedores","forn"],
+  ["F3","📦","Estoque","estoque","Estoque"],["F2","➕","Comprei um iPhone",()=>{irTela("iphones");abrirAp()}],["F7","🚚","Fornecedores","forn"],["","🛒","Vou comprar","compras"],
   ["F5","💰","Caixa","caixa","Financeiro"],["F8","💳","Gastos e dívidas","gastos"],["F6","📈","Lucros","lucros"],["","🏦","Valor da empresa","valor"],["","📥","A receber","receber"],["","📊","Fechamento","fechamento"],["","🧮","Calculadora","calc"],
   ["","🏪","Dados da loja","loja","Loja"]];
 MENU.forEach(([k,i,n,f,grupo])=>{if(grupo){const t=document.createElement("small");t.textContent=grupo;$("atalhos").append(t)}const b=document.createElement("button");b.type="button";b.innerHTML=`<i>${i}</i><span>${n}</span>${k?`<kbd>${k}</kbd>`:""}`;b.onclick=()=>typeof f=="string"?irTela(f):f();$("atalhos").append(b)});
@@ -962,8 +1007,8 @@ let cfg=null;try{cfg=JSON.parse(localStorage.getItem(K))}catch(_){}
 async function api(c,acao,extra){
   const r=await fetch(c.url,{method:"POST",body:JSON.stringify({senha:c.senha,acao,...extra})});
   const j=await r.json();if(!j.ok)throw new Error(j.erro||"erro");return j}
-function aplicar(j){gastos=[];pagos={};aps=[];forns=[];caixas=[];cupons=[];loja={};acs=[];orcs=[];recs=[];
-  const onde={"@EMP":aps,"@FORN":forns,"@CAIXA":caixas,"@CUPOM":cupons,"@ACES":acs,"@ORC":orcs,"@REC":recs};
+function aplicar(j){gastos=[];pagos={};aps=[];forns=[];caixas=[];cupons=[];loja={};acs=[];orcs=[];recs=[];compras=[];
+  const onde={"@EMP":aps,"@FORN":forns,"@CAIXA":caixas,"@CUPOM":cupons,"@ACES":acs,"@ORC":orcs,"@REC":recs,"@COMPRA":compras};
   for(const x of j.lancamentos){
     if(x.cartao.startsWith("@")){let d;try{d={...JSON.parse(x.desc),id:x.id}}catch(_){continue}
       if(x.cartao=="@LOJA")loja=d;else if(x.cartao=="@PAGO")pagos[x.id]=d;else onde[x.cartao]?.push(d)}

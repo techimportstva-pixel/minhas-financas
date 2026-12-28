@@ -37,8 +37,10 @@ nav button b{font-size:20px}
 nav button.on{color:#5fd0e6}
 nav .mais{background:linear-gradient(135deg,#0f6e80,#2a9bb5);color:#fff;border-radius:22px;padding:12px 18px;font-size:14px;font-weight:700}
 #atalhos{display:none}
-.topo{margin-bottom:12px}
-.topo input{width:100%;max-width:640px;padding:13px 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:15px}
+.barraB{margin-bottom:12px;display:flex;gap:10px}
+.barraB button{border:0;border-radius:14px;background:var(--ac);color:#fff;font-weight:700;padding:0 16px;white-space:nowrap}
+.fichaB{display:grid;gap:10px;margin-bottom:10px}.fichaB .acaoG{margin:0}
+.barraB input{flex:1;min-width:0;max-width:640px;padding:13px 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:15px}
 #atalhos small{font-size:10px;letter-spacing:.14em;font-weight:800;color:#5d7b81;padding:10px 10px 2px;text-transform:uppercase}
 .subab{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
 .subab button{border:2px solid var(--ac);background:none;border-radius:14px;padding:11px 4px;font-weight:700;font-size:13px}
@@ -188,7 +190,7 @@ main{padding:22px 32px}
 <body>
 <header><div class="marca"><b>TECH <i>IMPORTS</i></b><button type="button" id="quem">Entrar</button></div><div id="atalhos"></div></header>
 <main>
-  <div class="topo"><input id="topo" type="search" autocomplete="off" placeholder="Buscar aparelho, IMEI, cliente ou cupom (Ctrl+K)" aria-label="Busca geral"></div>
+  <div class="barraB"><input id="topo" type="search" autocomplete="off" placeholder="Buscar aparelho, IMEI, cliente ou cupom (Ctrl+K)" aria-label="Busca geral"><button type="button" id="atualizar" title="Atualizar o app e os dados">↻ Atualizar</button></div>
   <div class="mes" id="barraMes"><button id="ant" aria-label="Mês anterior">‹</button><b id="mesNome"></b><button id="prox" aria-label="Próximo mês">›</button></div>
   <div class="gtopo" id="gTopo"><button id="gVoltar" aria-label="Voltar">‹</button><h2 id="gTitulo"></h2><button type="button" id="gInicio" class="ini">⌂ Início</button></div>
   <div id="gestao"></div>
@@ -225,6 +227,7 @@ main{padding:22px 32px}
       <div class="total"><span>Total da venda</span><b id="cTotal">R$ 0,00</b></div>
       <div class="total"><span id="cRestoT">Restante</span><b id="cResto">R$ 0,00</b></div>
       <button class="acaoG" id="cGerar">Gerar cupom</button>
+      <button type="button" class="acaoG sec" id="cOrc">Salvar como orçamento</button>
     </form>
 </main>
 <nav>
@@ -312,7 +315,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const idx=m=>{const[a,b]=m.split("-").map(Number);return a*12+b-1};
 const ym=i=>Math.floor(i/12)+"-"+String(i%12+1).padStart(2,"0");
 function lerValor(s){s=s.replace(/[^\d,.]/g,"");if(s.includes(","))s=s.replace(/\./g,"").replace(",",".");else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,"");return Math.round(parseFloat(s)*100)/100}
-let db=null,gastos=[],pagos={},edG=null,pgG=null,eu="",ok={g:false};
+let orcs=[],orcId=null,filtroCli="Todos",db=null,gastos=[],pagos={},edG=null,pgG=null,eu="",ok={g:false};
 let aps=[],forns=[],caixas=[],edD=null,abaG="home",pilha=[],sel=null,filtro="Todos",busca="",cupons=[],loja={},ci=[],cupomPronto=null,acs=[],buscaAc="",filtroAc="Todas",mesG,aberto=null,edA=null,edF=null,confirma=null;
 const dia=()=>{const d=new Date();return ym(d.getFullYear()*12+d.getMonth())+"-"+String(d.getDate()).padStart(2,"0")};
 const dBR=s=>s?s.split("-").reverse().join("/"):"";
@@ -560,7 +563,7 @@ TELAS.gastos=()=>{const g=gastosDoMes(mesG),aberto=g.filter(x=>!pagos[chavePg(x.
   lista(g.map(x=>{const p=pagos[chavePg(x.id)];return `<div class="gasto"><span data-eg="${esc(x.id)}">${esc(x.desc)}<small>${esc([x.onde,x.info,p&&"pago "+dBR(p.data).slice(0,5)+" por "+p.por].filter(Boolean).join(" · "))}</small></span><em>${fmt(x.valor)}</em><button class="${p?"feito":""}" ${p?"data-despagar":"data-pagar"}="${esc(x.id)}">${p?"Desfazer":"Pagar"}</button></div>`}).join(""),"Nada neste mês")};
 TELAS.lucros=()=>{const v=vendasDoMes(),g=gastosDoMes(mesG),lb=tot(v,lucroV),gt=soma(g),sc=v.filter(x=>x.custo==null).length;
   return `<div class="vbox${lb-gt>0?" alvo":""}"><small>Resultado do mês (lucro − gastos)</small><b>${fmt(lb-gt)}</b></div><div class="kpis">${kpi("Vendas",fmt(tot(v,x=>x.valor)),"","vendas")}${kpi("Custo dos vendidos",fmt(tot(v,x=>x.custo)),sc?sc+" sem custo":"")}${kpi("Gastos das vendas",fmt(tot(v,x=>x.gasto)),"")}${kpi("Lucro das vendas",fmt(lb),"")}${kpi("Gastos da loja",fmt(gt),"","gastos")}</div>`};
-TELAS.menu=()=>[["vendas","🛍️","Vendas"],["gastos","💳","Gastos e dívidas"],["lucros","📈","Lucros"],["forn","🚚","Fornecedores"],["cupons","🧾","Cupons emitidos"],["calc","🧮","Calculadora da maquininha"],["loja","🏪","Dados da loja"]].map(([t,i,n])=>gcard(i,n,"","",`data-ir="${t}"`)).join("")+`<button class="acaoG sec" data-acao="sair">Sair deste aparelho</button>`;
+TELAS.menu=()=>[["vendas","🛍️","Vendas"],["gastos","💳","Gastos e dívidas"],["lucros","📈","Lucros"],["forn","🚚","Fornecedores"],["cupons","🧾","Cupons emitidos"],["orcamentos","📝","Orçamentos"],["clientes","👥","Clientes e pós-venda"],["calc","🧮","Calculadora da maquininha"],["loja","🏪","Dados da loja"]].map(([t,i,n])=>gcard(i,n,"","",`data-ir="${t}"`)).join("")+`<button class="acaoG sec" data-acao="sair">Sair deste aparelho</button>`;
 
 /* busca geral */
 const plano=s=>String(s??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
@@ -581,6 +584,67 @@ $("topo").oninput=()=>{const v=$("topo").value.trim();
 $("topo").onkeydown=e=>{if(e.key=="Enter"){e.preventDefault();$("gestao").querySelector("button.it")?.click()}
   else if(e.key=="Escape"){$("topo").value="";$("topo").oninput();$("topo").blur()}};
 document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()=="k"&&!document.querySelector(".fundo:not([hidden])")){e.preventDefault();$("topo").focus();$("topo").select()}});
+
+/* atualizar */
+$("atualizar").onclick=async()=>{const b=$("atualizar");
+  if(abaG=="cupom"&&ci.length&&!b.dataset.ok){b.dataset.ok=1;b.textContent="Perde a venda aberta. Confirmar?";setTimeout(()=>{delete b.dataset.ok;b.textContent="↻ Atualizar"},4000);return}
+  b.disabled=true;b.textContent="Atualizando…";
+  try{await fetch(location.href,{cache:"reload"});location.reload()}catch(_){b.disabled=false;b.textContent="↻ Atualizar";aviso("Sem internet. Tente de novo.")}};
+
+/* clientes e pós-venda, a partir das vendas */
+const dias=(a,b)=>Math.round((Date.parse(a)-Date.parse(b))/864e5);
+const maisMeses=(d,n)=>{const[a,m,x]=d.split("-").map(Number),u=new Date(Date.UTC(a,m-1+n+1,0)).getUTCDate();return new Date(Date.UTC(a,m-1+n,Math.min(x,u))).toISOString().slice(0,10)};
+const soNum=s=>String(s||"").replace(/\D/g,"");
+const zapLink=(fone,texto)=>{let n=soNum(fone);if(n.length==10||n.length==11)n="55"+n;return "https://wa.me/"+n+"?text="+encodeURIComponent(texto)};
+function clientes(){const m={},add=(nome,compra,c={})=>{const k=plano(nome).trim();if(!k||k=="consumidor")return;const x=m[k]||(m[k]={k,nome,fone:"",cpf:"",end:"",compras:[]});for(const f of["fone","cpf","end"])if(c[f])x[f]=c[f];x.compras.push(compra)};
+  for(const c of cupons.slice().sort((a,b)=>a.data.localeCompare(b.data)))add(c.cliente,{data:c.data,desc:c.itens.map(i=>i.desc).join(", "),valor:vendaC(c),cupom:c.id,fim:parseInt(c.garantia)?maisMeses(c.data,parseInt(c.garantia)):""},c);
+  for(const a of aps)if(a.venda&&a.cliente&&!a.cupom)add(a.cliente,{data:a.vendidoEm||"",desc:titulo(a),valor:a.venda,ap:a.id,fim:""});
+  const h=dia();return Object.values(m).map(x=>{x.compras.sort((a,b)=>b.data.localeCompare(a.data));x.ultima=x.compras[0].data;x.ha=x.ultima?dias(h,x.ultima):null;x.total=tot(x.compras,c=>c.valor);
+    x.vence=x.compras.map(c=>c.fim).filter(f=>f&&f>=h&&dias(f,h)<=30).sort()[0]||"";return x}).sort((a,b)=>b.ultima.localeCompare(a.ultima))}
+const haTexto=n=>n==null?"":n<=0?"comprou hoje":n==1?"comprou ontem":"comprou há "+n+" dias";
+const FCLI={"Todos":x=>1,"Chamar no pós-venda":x=>x.ha!=null&&x.ha>=3&&x.ha<=30,"Garantia vencendo":x=>x.vence};
+const itemLista=(attr,ico,nome,sub,val)=>`<button class="it" ${attr}><i>${ico}</i><span>${esc(nome)}<small>${esc(sub)}</small></span><em>${val}</em></button>`;
+TELAS.clientes=()=>{const t=clientes(),l=t.filter(FCLI[filtroCli]);
+  return `<div class="chips">${Object.keys(FCLI).map(f=>`<button data-fcli="${f}" class="${filtroCli==f?"on":""}">${f} (${t.filter(FCLI[f]).length})</button>`).join("")}</div>`+
+  lista(l.map(x=>itemLista(`data-cli="${esc(x.k)}"`,"👤",x.nome,[haTexto(x.ha),x.vence&&"garantia até "+dBR(x.vence),x.fone].filter(Boolean).join(" · "),fmt(x.total))).join(""),"Nenhum cliente aqui")};
+TELAS.cliente=()=>{const x=clientes().find(x=>x.k==sel);if(!x)return lista("","Cliente não encontrado");
+  return `<div class="vbox"><small>${esc([x.fone,x.cpf].filter(Boolean).join(" · ")||"sem telefone")}</small><b style="font-size:24px">${esc(x.nome)}</b><small>${x.compras.length} compra${x.compras.length==1?"":"s"} · ${fmt(x.total)}${x.vence?" · garantia até "+dBR(x.vence):""}</small></div>
+  <div class="fichaB"><button class="acaoG" data-acao="zapcli">💬 Chamar no WhatsApp</button><button class="acaoG sec" data-acao="vendacli">🧾 Nova venda para este cliente</button></div>`+
+  lista(x.compras.map(c=>itemLista(c.cupom?`data-cupom="${esc(c.cupom)}"`:`data-ver="${esc(c.ap)}"`,"🧾",c.desc,[dBR(c.data),c.fim&&"garantia até "+dBR(c.fim)].filter(Boolean).join(" · "),fmt(c.valor))).join(""),"")};
+
+/* orçamentos */
+const CAMPOS=["cNome","cCpf","cFone","cEnd","cDesc","cTroca","cTrocaGb","cTrocaCor","cTrocaImei","cTrocaV","cEnt","cEntF","cPag","cParc","cParcV","cPagObs","cGar","cObs"];
+$("cOrc").onclick=()=>{if(!ci.length)return aviso("Adicione pelo menos um item.");
+  if(ci.some(i=>!i.desc.trim()||!(i.valor>0)||!(i.qtd>0)))return aviso("Confira nome, quantidade e valor de cada item.");
+  const id=orcId||"orc"+novoId(),d={data:dia(),por:eu,campos:Object.fromEntries(CAMPOS.map(k=>[k,$(k).value])),itens:ci.map(i=>({...i})),total:totalC(rascunho())};
+  lote([{op:"set",id,row:reg("@ORC",d,d.total)}],"Orçamento salvo",()=>{orcId=null;irTela("orcamentos")})};
+const nomeOrc=o=>o.campos.cNome.trim()||"Sem nome";
+function virarVenda(o){abrirCupom();if(abaG!="cupom")return;orcId=o.id;
+  for(const k of CAMPOS)if(o.campos[k]!=null&&o.campos[k]!=="")$(k).value=o.campos[k];
+  ci=o.itens.filter(i=>!i.ap||aps.some(a=>a.id==i.ap&&!a.venda)).map(i=>({...i}));itensCupom();
+  if(ci.length<o.itens.length)aviso("Um aparelho desse orçamento já saiu do estoque. Escolha outro.")}
+function textoOrc(o){const c=o.campos,v=k=>num(c[k]||""),l=["*Orçamento Tech Imports*",c.cNome&&"Cliente: "+c.cNome,"",...o.itens.map(i=>i.qtd+"x "+i.desc+" - "+fmt(i.qtd*i.valor)),""];
+  if(v("cDesc"))l.push("Desconto: "+fmt(v("cDesc")));
+  if(v("cTrocaV"))l.push("Seu "+[c.cTroca,c.cTrocaGb].filter(Boolean).join(" ")+" na troca: "+fmt(v("cTrocaV")));
+  l.push("*Total a pagar: "+fmt(o.total)+"*");
+  if(v("cEnt"))l.push("Entrada: "+fmt(v("cEnt"))+" no "+c.cEntF);
+  l.push("Pagamento: "+c.cPag+(c.cPag=="Cartão de crédito"?" em "+c.cParc+"x"+(v("cParcV")?" de "+fmt(v("cParcV")):""):""),"Garantia: "+c.cGar);
+  return l.filter(x=>x!==""&&x!==undefined||x==="").filter((x,i,a)=>x!==""||a[i-1]!=="").join("\n")}
+TELAS.orcamentos=()=>`<button class="acaoG" data-acao="cupom">＋ Novo orçamento (preencha e clique em Salvar como orçamento)</button>`+
+  lista(orcs.slice().sort((a,b)=>b.data.localeCompare(a.data)).map(o=>itemLista(`data-orc="${esc(o.id)}"`,"📝",nomeOrc(o),dBR(o.data)+" · "+o.itens.map(i=>i.desc).join(", "),fmt(o.total))).join(""),"Nenhum orçamento salvo");
+TELAS.orc=()=>{const o=orcs.find(o=>o.id==sel);if(!o)return lista("","Orçamento não encontrado");
+  return `<div class="vbox"><small>Orçamento de ${dBR(o.data)} · ${esc(o.por||"")}</small><b>${fmt(o.total)}</b><small>${esc(nomeOrc(o))}</small></div>
+  <div class="ficha">${o.itens.map(i=>`<p><span>${i.qtd}x ${esc(i.desc)}</span><b>${fmt(i.qtd*i.valor)}</b></p>`).join("")}</div>
+  <div class="fichaB"><button class="acaoG" data-acao="virar">🧾 Virar venda</button><button class="acaoG sec" data-acao="zaporc">💬 Enviar no WhatsApp</button><button class="acaoG sec" data-acao="delorc">${confirma=="o"+o.id?"Confirmar?":"Apagar orçamento"}</button></div>`};
+Object.assign(TITULOS,{clientes:"Clientes e pós-venda",cliente:"Cliente",orcamentos:"Orçamentos",orc:"Orçamento"});
+$("gestao").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.fcli){filtroCli=d.fcli;renderG()}else if(d.cli)ir("cliente",d.cli);else if(d.orc){confirma=null;ir("orc",d.orc)}
+  else if(d.acao=="zapcli"||d.acao=="vendacli"){const x=clientes().find(x=>x.k==sel);if(!x)return;
+    if(d.acao=="zapcli"){if(!soNum(x.fone))return aviso("Esse cliente não tem telefone no cupom.");window.open(zapLink(x.fone,"Oi "+x.nome.split(" ")[0]+", tudo bem? Aqui é da Tech Imports. Como está o seu aparelho?"),"_blank")}
+    else{abrirCupom();for(const[k,v]of[["cNome",x.nome],["cFone",x.fone],["cCpf",x.cpf],["cEnd",x.end]])$(k).value=v}}
+  else if(["virar","zaporc","delorc"].includes(d.acao)){const o=orcs.find(o=>o.id==sel);if(!o)return;
+    if(d.acao=="virar")virarVenda(o);else if(d.acao=="zaporc")window.open(zapLink(o.campos.cFone,textoOrc(o)),"_blank");
+    else if(confirma!=="o"+o.id){confirma="o"+o.id;b.textContent="Confirmar?"}else lote([{op:"del",id:o.id}],"Orçamento apagado",voltarG)}});
 
 /* desenho */
 function renderG(){
@@ -625,6 +689,7 @@ function salvarCupom(c){
   for(const[id,n]of Object.entries(porAc(c.itens)))ops.push({op:"soma",id,campo:"qtd",delta:-n});
   if(c.trocaNova)ops.push({op:"novo",id:"tr"+c.id,row:reg("@EMP",{...c.trocaNova,cond:"Seminovo",forn:"",custo:c.trocaValor,compra:c.data,preco:0,troca:c.id},c.trocaValor,c.data)});
   for(const[id,v]of c.caixa||[])ops.push(...mover(id,v));
+  if(orcId)ops.push({op:"del",id:orcId});
   return ops}
 $("telaCupom").onsubmit=e=>{e.preventDefault();if(ocupado)return;
   if(refazer&&refazer.cupom)return lote(refazer.ops,refazer.msg,refazer.depois,refazer.id).then(()=>{});
@@ -656,7 +721,7 @@ function apagarCupom(botao){const c=cupomPronto;if(confirma!=="c"+c.id){confirma
   ops.push({op:"del",id:c.id});
   lote(ops,"Cupom apagado",()=>{cupomPronto=null;confirma=null;voltarG()})}
 
-const novaVenda=abrirCupom;abrirCupom=id=>{refazer=null;novaVenda(id)};
+const novaVenda=abrirCupom;abrirCupom=id=>{refazer=null;orcId=null;novaVenda(id)};
 
 /* aparelhos */
 function abrirAp(a,forn){if(!ok.g)return aviso("Ainda conectando.");
@@ -776,7 +841,7 @@ document.querySelectorAll("[data-nav]").forEach(b=>b.onclick=()=>irTela(b.datase
 
 /* menu do computador, F1 a F9 */
 const MENU=[["F9","🏠","Início","home"],
-  ["F1","🧾","Gerar venda","cupom","Vendas"],["F4","🛍️","Vendas do mês","vendas"],["","🗂️","Cupons emitidos","cupons"],
+  ["F1","🧾","Gerar venda","cupom","Vendas"],["F4","🛍️","Vendas do mês","vendas"],["","🗂️","Cupons emitidos","cupons"],["","📝","Orçamentos","orcamentos"],["","👥","Clientes","clientes"],
   ["F3","📦","Estoque","estoque","Estoque"],["F2","➕","Comprei um iPhone",()=>{irTela("iphones");abrirAp()}],["F7","🚚","Fornecedores","forn"],
   ["F5","💰","Caixa","caixa","Financeiro"],["F8","💳","Gastos e dívidas","gastos"],["F6","📈","Lucros","lucros"],["","🧮","Calculadora","calc"],
   ["","🏪","Dados da loja","loja","Loja"]];
@@ -795,8 +860,8 @@ let cfg=null;try{cfg=JSON.parse(localStorage.getItem(K))}catch(_){}
 async function api(c,acao,extra){
   const r=await fetch(c.url,{method:"POST",body:JSON.stringify({senha:c.senha,acao,...extra})});
   const j=await r.json();if(!j.ok)throw new Error(j.erro||"erro");return j}
-function aplicar(j){gastos=[];pagos={};aps=[];forns=[];caixas=[];cupons=[];loja={};acs=[];
-  const onde={"@EMP":aps,"@FORN":forns,"@CAIXA":caixas,"@CUPOM":cupons,"@ACES":acs};
+function aplicar(j){gastos=[];pagos={};aps=[];forns=[];caixas=[];cupons=[];loja={};acs=[];orcs=[];
+  const onde={"@EMP":aps,"@FORN":forns,"@CAIXA":caixas,"@CUPOM":cupons,"@ACES":acs,"@ORC":orcs};
   for(const x of j.lancamentos){
     if(x.cartao.startsWith("@")){let d;try{d={...JSON.parse(x.desc),id:x.id}}catch(_){continue}
       if(x.cartao=="@LOJA")loja=d;else if(x.cartao=="@PAGO")pagos[x.id]=d;else onde[x.cartao]?.push(d)}

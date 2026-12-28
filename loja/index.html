@@ -557,13 +557,13 @@ const soma=a=>tot(a,x=>x.valor);
 Object.assign(TITULOS,{home:"Início",gastos:"Gastos e dívidas",menu:"Menu",estoque:"Estoque",caixa:"Caixa da loja"});
 const homeAntiga=TELAS.home;
 TELAS.home=()=>{const g=gastosDoMes(mesG),aberto=g.filter(x=>!pagos[chavePg(x.id)]);
-  return homeAntiga().replace('<div class="kpis">',`<button class="gcard" data-ir="gastos"><i>💳</i><span><b>A pagar em ${MESES[idx(mesG)%12]}</b><small>${aberto.length} em aberto</small></span><b>${fmt(soma(aberto))}</b></button><div class="kpis">`)};
+  return homeAntiga().replace(/<button class="vbox" data-ir="valor">[\s\S]*?<\/button>/,'').replace('<div class="kpis">',`<button class="gcard" data-ir="gastos"><i>💳</i><span><b>A pagar em ${MESES[idx(mesG)%12]}</b><small>${aberto.length} em aberto</small></span><b>${fmt(soma(aberto))}</b></button><div class="kpis">`)};
 TELAS.gastos=()=>{const g=gastosDoMes(mesG),aberto=g.filter(x=>!pagos[chavePg(x.id)]);
   return `<div class="vbox"><small>Falta pagar no mês</small><b>${fmt(soma(aberto))}</b><small>Total do mês ${fmt(soma(g))}</small></div><button class="acaoG" data-novo="gasto">＋ Novo gasto ou dívida</button>`+
   lista(g.map(x=>{const p=pagos[chavePg(x.id)];return `<div class="gasto"><span data-eg="${esc(x.id)}">${esc(x.desc)}<small>${esc([x.onde,x.info,p&&"pago "+dBR(p.data).slice(0,5)+" por "+p.por].filter(Boolean).join(" · "))}</small></span><em>${fmt(x.valor)}</em><button class="${p?"feito":""}" ${p?"data-despagar":"data-pagar"}="${esc(x.id)}">${p?"Desfazer":"Pagar"}</button></div>`}).join(""),"Nada neste mês")};
 TELAS.lucros=()=>{const v=vendasDoMes(),g=gastosDoMes(mesG),lb=tot(v,lucroV),gt=soma(g),sc=v.filter(x=>x.custo==null).length;
   return `<div class="vbox${lb-gt>0?" alvo":""}"><small>Resultado do mês (lucro − gastos)</small><b>${fmt(lb-gt)}</b></div><div class="kpis">${kpi("Vendas",fmt(tot(v,x=>x.valor)),"","vendas")}${kpi("Custo dos vendidos",fmt(tot(v,x=>x.custo)),sc?sc+" sem custo":"")}${kpi("Gastos das vendas",fmt(tot(v,x=>x.gasto)),"")}${kpi("Lucro das vendas",fmt(lb),"")}${kpi("Gastos da loja",fmt(gt),"","gastos")}</div>`};
-TELAS.menu=()=>[["vendas","🛍️","Vendas"],["gastos","💳","Gastos e dívidas"],["lucros","📈","Lucros"],["forn","🚚","Fornecedores"],["cupons","🧾","Cupons emitidos"],["orcamentos","📝","Orçamentos"],["clientes","👥","Clientes e pós-venda"],["calc","🧮","Calculadora da maquininha"],["loja","🏪","Dados da loja"]].map(([t,i,n])=>gcard(i,n,"","",`data-ir="${t}"`)).join("")+`<button class="acaoG sec" data-acao="sair">Sair deste aparelho</button>`;
+TELAS.menu=()=>[["vendas","🛍️","Vendas"],["gastos","💳","Gastos e dívidas"],["lucros","📈","Lucros"],["valor","🏦","Valor da empresa"],["forn","🚚","Fornecedores"],["cupons","🧾","Cupons emitidos"],["orcamentos","📝","Orçamentos"],["clientes","👥","Clientes e pós-venda"],["calc","🧮","Calculadora da maquininha"],["loja","🏪","Dados da loja"]].map(([t,i,n])=>gcard(i,n,"","",`data-ir="${t}"`)).join("")+`<button class="acaoG sec" data-acao="sair">Sair deste aparelho</button>`;
 
 /* busca geral */
 const plano=s=>String(s??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
@@ -843,7 +843,7 @@ document.querySelectorAll("[data-nav]").forEach(b=>b.onclick=()=>irTela(b.datase
 const MENU=[["F9","🏠","Início","home"],
   ["F1","🧾","Gerar venda","cupom","Vendas"],["F4","🛍️","Vendas do mês","vendas"],["","🗂️","Cupons emitidos","cupons"],["","📝","Orçamentos","orcamentos"],["","👥","Clientes","clientes"],
   ["F3","📦","Estoque","estoque","Estoque"],["F2","➕","Comprei um iPhone",()=>{irTela("iphones");abrirAp()}],["F7","🚚","Fornecedores","forn"],
-  ["F5","💰","Caixa","caixa","Financeiro"],["F8","💳","Gastos e dívidas","gastos"],["F6","📈","Lucros","lucros"],["","🧮","Calculadora","calc"],
+  ["F5","💰","Caixa","caixa","Financeiro"],["F8","💳","Gastos e dívidas","gastos"],["F6","📈","Lucros","lucros"],["","🏦","Valor da empresa","valor"],["","🧮","Calculadora","calc"],
   ["","🏪","Dados da loja","loja","Loja"]];
 MENU.forEach(([k,i,n,f,grupo])=>{if(grupo){const t=document.createElement("small");t.textContent=grupo;$("atalhos").append(t)}const b=document.createElement("button");b.type="button";b.innerHTML=`<i>${i}</i><span>${n}</span>${k?`<kbd>${k}</kbd>`:""}`;b.onclick=()=>typeof f=="string"?irTela(f):f();$("atalhos").append(b)});
 function marcaMenu(){MENU.forEach((m,n)=>$("atalhos").querySelectorAll("button")[n].classList.toggle("on",m[3]==abaG||m[3]=="cupom"&&abaG=="pronto"));

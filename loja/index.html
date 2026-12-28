@@ -220,6 +220,7 @@ main{padding:22px 32px}
         <label for="cPag">Pago em</label><select id="cPag"><option>Pix</option><option>Dinheiro</option><option>Cartão de débito</option><option>Cartão de crédito</option></select>
         <div class="duo" id="cCartao" hidden><div><label for="cParc">Parcelas</label><select id="cParc"></select></div><div><label for="cParcV">Valor da parcela</label><input id="cParcV" inputmode="decimal"></div></div>
         <label for="cPagObs">Observação do pagamento (opcional)</label><input id="cPagObs">
+        <label for="cOrig">Como o cliente chegou</label><select id="cOrig"><option value="">Não informado</option><option>Instagram</option><option>Anúncio</option><option>Indicação</option><option>Já era cliente</option><option>Passou na loja</option><option>WhatsApp</option><option>Outro</option></select>
         <label for="cGar">Garantia</label><select id="cGar"><option>3 meses</option><option>5 meses</option></select>
         <label for="cObs">Observações</label><textarea id="cObs" rows="2"></textarea></div>
       <div class="bloco" id="cMaq" hidden><h4>Maquininha (não sai no cupom)</h4>
@@ -356,7 +357,7 @@ function vendasDoMes(){
   return v.sort((a,b)=>b.data.localeCompare(a.data))}
 const lucroV=v=>v.custo==null?0:v.valor-v.custo-v.gasto;
 function cartaoAp(a){const l=a.preco?a.preco-a.custo:null;
-  return `<button class="ap" data-ver="${esc(a.id)}"><span class="l1"><span>${esc(titulo(a))}</span><span class="tag">${esc(a.cond||"")}</span></span><div class="sm">${esc([a.bat&&"bateria "+a.bat+"%",a.imei&&"IMEI "+a.imei,a.obs,a.forn&&nomeF(a.forn),a.compra&&"comprado "+dBR(a.compra)].filter(Boolean).join(" · ")||"sem observação")}</div>
+  return `<button class="ap" data-ver="${esc(a.id)}"><span class="l1"><span>${esc(titulo(a))}</span><span class="tag">${esc(a.cond||"")}</span></span><div class="sm">${esc([a.res&&!a.venda&&"🔒 RESERVADO para "+a.res.cliente,a.bat&&"bateria "+a.bat+"%",a.imei&&"IMEI "+a.imei,a.obs,a.forn&&nomeF(a.forn),a.compra&&"comprado "+dBR(a.compra)].filter(Boolean).join(" · ")||"sem observação")}</div>
   <div class="tri"><div><small>Custo</small><b>${fmt(a.custo)}</b></div><div><small>Venda</small><b>${a.preco?fmt(a.preco):"informar"}</b></div><div><small>Lucro</small><b class="pos">${l==null?"—":fmt(l)}</b></div></div></button>`}
 function listaEstoque(){
   const t=busca.trim().toLowerCase(),l=emEstoque().filter(a=>(filtro=="Todos"||a.cond==filtro)&&(!t||[titulo(a),a.obs,a.imei,a.sn,nomeF(a.forn)].join(" ").toLowerCase().includes(t)));
@@ -562,13 +563,13 @@ const soma=a=>tot(a,x=>x.valor);
 Object.assign(TITULOS,{home:"Início",gastos:"Gastos e dívidas",menu:"Menu",estoque:"Estoque",caixa:"Caixa da loja"});
 const homeAntiga=TELAS.home;
 TELAS.home=()=>{const g=gastosDoMes(mesG),aberto=g.filter(x=>!pagos[chavePg(x.id)]);
-  return homeAntiga().replace(/<button class="vbox" data-ir="valor">[\s\S]*?<\/button>/,'').replace('<div class="kpis">',`${compras.length?gcard("🛒","Vou comprar",compras.length+" aparelho(s)",fmt(tot(compras,x=>x.custo)),'data-ir="compras"'):""}${abertos().length?gcard("📥","A receber",abertos().length+" em aberto",fmt(tot(abertos(),x=>x.valor)),'data-ir="receber"'):""}${baixos().length?gcard("⚠️","Estoque baixo",baixos().length+" acessórios acabando","",'data-ir="vendidos"'):""}<button class="gcard" data-ir="gastos"><i>💳</i><span><b>A pagar em ${MESES[idx(mesG)%12]}</b><small>${aberto.length} em aberto</small></span><b>${fmt(soma(aberto))}</b></button><div class="kpis">`)};
+  return homeAntiga().replace(/<button class="vbox" data-ir="valor">[\s\S]*?<\/button>/,'').replace('<div class="kpis">',`${reservas().length?gcard("🔒","Reservados",reservas().length+" aparelho(s)","",'data-ir="reservas"'):""}${compras.length?gcard("🛒","Vou comprar",compras.length+" aparelho(s)",fmt(tot(compras,x=>x.custo)),'data-ir="compras"'):""}${abertos().length?gcard("📥","A receber",abertos().length+" em aberto",fmt(tot(abertos(),x=>x.valor)),'data-ir="receber"'):""}${baixos().length?gcard("⚠️","Estoque baixo",baixos().length+" acessórios acabando","",'data-ir="vendidos"'):""}<button class="gcard" data-ir="gastos"><i>💳</i><span><b>A pagar em ${MESES[idx(mesG)%12]}</b><small>${aberto.length} em aberto</small></span><b>${fmt(soma(aberto))}</b></button><div class="kpis">`)};
 TELAS.gastos=()=>{const g=gastosDoMes(mesG),aberto=g.filter(x=>!pagos[chavePg(x.id)]);
   return `<div class="vbox"><small>Falta pagar no mês</small><b>${fmt(soma(aberto))}</b><small>Total do mês ${fmt(soma(g))}</small></div><button class="acaoG" data-novo="gasto">＋ Novo gasto ou dívida</button>`+
   lista(g.map(x=>{const p=pagos[chavePg(x.id)];return `<div class="gasto"><span data-eg="${esc(x.id)}">${esc(x.desc)}<small>${esc([x.onde,x.info,p&&"pago "+dBR(p.data).slice(0,5)+" por "+p.por].filter(Boolean).join(" · "))}</small></span><em>${fmt(x.valor)}</em><button class="${p?"feito":""}" ${p?"data-despagar":"data-pagar"}="${esc(x.id)}">${p?"Desfazer":"Pagar"}</button></div>`}).join(""),"Nada neste mês")};
 TELAS.lucros=()=>{const v=vendasDoMes(),g=gastosDoMes(mesG),lb=tot(v,lucroV),gt=soma(g),sc=v.filter(x=>x.custo==null).length;
   return `<div class="vbox${lb-gt>0?" alvo":""}"><small>Resultado do mês (lucro − gastos)</small><b>${fmt(lb-gt)}</b></div><div class="kpis">${kpi("Vendas",fmt(tot(v,x=>x.valor)),"","vendas")}${kpi("Custo dos vendidos",fmt(tot(v,x=>x.custo)),sc?sc+" sem custo":"")}${kpi("Gastos das vendas",fmt(tot(v,x=>x.gasto)),"")}${kpi("Lucro das vendas",fmt(lb),"")}${kpi("Gastos da loja",fmt(gt),"","gastos")}</div>`};
-TELAS.menu=()=>[["vendas","🛍️","Vendas"],["gastos","💳","Gastos e dívidas"],["lucros","📈","Lucros"],["valor","🏦","Valor da empresa"],["forn","🚚","Fornecedores"],["cupons","🧾","Cupons emitidos"],["orcamentos","📝","Orçamentos"],["clientes","👥","Clientes e pós-venda"],["vendidos","🏆","Mais vendidos"],["compras","🛒","Vou comprar"],["receber","📥","Contas a receber"],["fechamento","📊","Fechamento por pagamento"],["calc","🧮","Calculadora da maquininha"],["loja","🏪","Dados da loja"]].map(([t,i,n])=>gcard(i,n,"","",`data-ir="${t}"`)).join("")+`<button class="acaoG sec" data-acao="sair">Sair deste aparelho</button>`;
+TELAS.menu=()=>[["vendas","🛍️","Vendas"],["gastos","💳","Gastos e dívidas"],["lucros","📈","Lucros"],["valor","🏦","Valor da empresa"],["forn","🚚","Fornecedores"],["cupons","🧾","Cupons emitidos"],["orcamentos","📝","Orçamentos"],["clientes","👥","Clientes e pós-venda"],["vendidos","🏆","Mais vendidos"],["compras","🛒","Vou comprar"],["reservas","🔒","Reservas"],["origem","🧭","Origem dos clientes"],["receber","📥","Contas a receber"],["fechamento","📊","Fechamento por pagamento"],["calc","🧮","Calculadora da maquininha"],["loja","🏪","Dados da loja"]].map(([t,i,n])=>gcard(i,n,"","",`data-ir="${t}"`)).join("")+`<button class="acaoG sec" data-acao="sair">Sair deste aparelho</button>`;
 
 /* busca geral */
 const plano=s=>String(s??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
@@ -618,7 +619,7 @@ TELAS.cliente=()=>{const x=clientes().find(x=>x.k==sel);if(!x)return lista("","C
   lista(x.compras.map(c=>itemLista(c.cupom?`data-cupom="${esc(c.cupom)}"`:`data-ver="${esc(c.ap)}"`,"🧾",c.desc,[dBR(c.data),c.fim&&"garantia até "+dBR(c.fim)].filter(Boolean).join(" · "),fmt(c.valor))).join(""),"")};
 
 /* orçamentos */
-const CAMPOS=["cNome","cCpf","cFone","cEnd","cDesc","cTroca","cTrocaGb","cTrocaCor","cTrocaImei","cTrocaV","cEnt","cEntF","cPag","cParc","cParcV","cPagObs","cGar","cObs"];
+const CAMPOS=["cNome","cCpf","cFone","cEnd","cDesc","cTroca","cTrocaGb","cTrocaCor","cTrocaImei","cTrocaV","cEnt","cEntF","cPag","cParc","cParcV","cPagObs","cGar","cObs","cOrig"];
 $("cOrc").onclick=()=>{if(!ci.length)return aviso("Adicione pelo menos um item.");
   if(ci.some(i=>!i.desc.trim()||!(i.valor>0)||!(i.qtd>0)))return aviso("Confira nome, quantidade e valor de cada item.");
   const id=orcId||"orc"+novoId(),d={data:dia(),por:eu,campos:Object.fromEntries(CAMPOS.map(k=>[k,$(k).value])),itens:ci.map(i=>({...i})),total:totalC(rascunho())};
@@ -792,6 +793,45 @@ $("gestao").addEventListener("click",e=>{const b=e.target.closest("button");if(!
 const desenhoBase=renderG;
 renderG=function(){desenhoBase();for(const id in sels){const e=$(id);if(e&&sels[id])e.value=sels[id]}};
 
+/* reserva com sinal */
+let resD={cliente:"",fone:"",sinal:"",ate:""};
+const reservado=a=>a&&a.res&&!a.venda;
+const reservas=()=>aps.filter(reservado);
+function usarReserva(){const a=ci.map(i=>aps.find(a=>a.id==i.ap)).find(reservado);if(!a)return;const x=a.res;
+  $("cNome").value=x.cliente;$("cFone").value=x.fone||"";
+  if(x.sinal){$("cEnt").value=x.sinal.toFixed(2).replace(".",",");$("cEntF").value=x.forma||"Pix";$("cConta1").value="nao";somaCupom()}
+  aviso("Reservado para "+x.cliente+(x.sinal?". O sinal de "+fmt(x.sinal)+" já entrou no caixa.":"."))}
+const cupomSemReserva=abrirCupom;abrirCupom=id=>{$("cOrig").value="";cupomSemReserva(id);if(abaG=="cupom")usarReserva()};
+$("cEstoque").addEventListener("change",()=>{const a=aps.find(a=>a.id==$("cEstoque").value);if(reservado(a))setTimeout(usarReserva)});
+const venderDireto=abrirV;abrirV=a=>{if(reservado(a))return aviso("Aparelho reservado. Venda pelo Gerar venda, que desconta o sinal.");venderDireto(a)};
+TELAS.reservas=()=>{const l=reservas();return `<div class="vbox"><small>Sinais recebidos de aparelhos reservados</small><b>${fmt(tot(l,a=>a.res.sinal))}</b></div>`+
+  lista(l.map(a=>itemLista(`data-ver="${esc(a.id)}"`,"🔒",a.res.cliente,titulo(a)+(a.res.ate?" · até "+dBR(a.res.ate):""),fmt(a.res.sinal))).join(""),"Nenhuma reserva. Para reservar, abra um aparelho do estoque.")};
+TELAS.reservar=()=>{const a=aps.find(a=>a.id==sel);if(!a)return lista("","Aparelho não encontrado");
+  return `<div class="vbox"><small>${a.preco?"Venda "+fmt(a.preco):"sem preço"}</small><b style="font-size:22px">${esc(titulo(a))}</b></div><div class="ficha">${[["cliente","Cliente","text"],["fone","Telefone","tel"],["sinal","Sinal pago (R$)","text"],["ate","Segurar até","date"]].map(([k,n,t])=>`<label>${n}<input class="campo" data-res="${k}" type="${t}" value="${esc(resD[k])}"></label>`).join("")}</div>
+  <div class="fichaB"><label for="resForma">Sinal pago em</label><select id="resForma" class="campo"><option>Pix</option><option>Dinheiro</option><option>Cartão de débito</option></select><label for="resConta">Onde o sinal caiu</label><select id="resConta" class="campo">${opcoesCaixa("Escolha…","Não somar no caixa")}</select><button class="acaoG" data-acao="salvarres">Reservar</button></div>`};
+const telaAp3=TELAS.aparelho;
+TELAS.aparelho=()=>{const a=aps.find(a=>a.id==sel),base=telaAp3();if(!a||a.venda)return base;const x=a.res;
+  if(!x)return base+`<div class="fichaB"><button class="acaoG sec" data-acao="reservar">🔒 Reservar com sinal</button></div>`;
+  return `<div class="vbox alvo"><small>🔒 Reservado${x.ate?" até "+dBR(x.ate):""} por ${esc(x.por||"")}</small><b style="font-size:22px">${esc(x.cliente)}</b><small>Sinal ${fmt(x.sinal)}${x.fone?" · "+esc(x.fone):""}</small></div>`+base+
+  `<div class="fichaB"><button class="acaoG sec" data-acao="devolver">${confirma=="d"+a.id?"Confirmar? "+fmt(x.sinal)+" sai do caixa":"Cancelar reserva e devolver o sinal"}</button>${x.sinal?`<button class="acaoG sec" data-acao="ficar">${confirma=="f"+a.id?"Confirmar?":"Cancelar reserva e ficar com o sinal"}</button>`:""}</div>`};
+
+/* de onde o cliente veio */
+TELAS.origem=()=>{const m={};let n=0;for(const c of cupons){if(periodo!="Tudo"&&c.data.slice(0,7)!=mesG)continue;const k=c.origem||"Não informado",x=m[k]||(m[k]={k,n:0,v:0});x.n++;x.v=cent(x.v+vendaC(c));n++}
+  return `<div class="chips">${["Mês","Tudo"].map(p=>`<button data-per="${p}" class="${periodo==p?"on":""}">${p=="Mês"?"Só o mês":"Desde o começo"}</button>`).join("")}</div>`+
+  lista(Object.values(m).sort((a,b)=>b.n-a.n||b.v-a.v).map(x=>`<div class="gasto"><span>${esc(x.k)}<small>${x.n} venda${x.n==1?"":"s"} · ${Math.round(x.n/n*100)}% do total</small></span><em>${fmt(x.v)}</em></div>`).join(""),"Nenhuma venda no período")+`<div class="sub"><span>Conta as vendas com cupom. Marque "Como o cliente chegou" na hora da venda.</span></div>`};
+
+Object.assign(TITULOS,{reservas:"Reservas",reservar:"Reservar aparelho",origem:"De onde vêm os clientes"});
+$("gestao").addEventListener("input",e=>{const k=e.target.dataset.res;if(k)resD[k]=e.target.value});
+$("gestao").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const a=b.dataset.acao;
+  if(!["reservar","salvarres","devolver","ficar"].includes(a))return;const x=aps.find(x=>x.id==sel);if(!x)return;const k="rs-"+x.id;
+  if(a=="reservar"){resD={cliente:"",fone:"",sinal:"",ate:""};delete sels.resConta;delete sels.resForma;ir("reservar",x.id)}
+  else if(a=="salvarres"){if(!resD.cliente.trim())return aviso("Digite o nome do cliente.");const v=resD.sinal.trim()?lerValor(resD.sinal):0,conta=$("resConta").value;
+    if(resD.sinal.trim()&&!(v>=0))return aviso("Confira o valor do sinal.");if(v&&!conta)return aviso("Escolha onde o sinal caiu.");
+    const res={cliente:resD.cliente.trim(),fone:resD.fone.trim(),sinal:v,ate:resD.ate,forma:$("resForma").value,conta:v?conta:"nao",data:dia(),por:eu};
+    lote([{op:"livre",id:x.id},{op:"novo",id:k,row:reg("@PAGO",{...res,valor:v},v)},{op:"campos",id:x.id,campos:{res}},...mover(res.conta,v)],"Reservado",voltarG)}
+  else{const sinal=x.res;if(!sinal)return;const c=(a=="devolver"?"d":"f")+x.id;if(confirma!==c){confirma=c;renderG();return}
+    lote([{op:"livre",id:x.id},{op:"existe",id:k},{op:"campos",id:x.id,campos:{res:null}},...(a=="devolver"?mover(sinal.conta,-sinal.sinal):[]),{op:"del",id:k}],"Reserva cancelada",()=>{confirma=null;render()})}});
+
 /* desenho */
 function renderG(){
   if(!TELAS[abaG]&&abaG!="cupom")abaG="home";
@@ -805,7 +845,7 @@ function renderG(){
   if(abaG=="loja"&&f&&f.tagName=="INPUT")return;
   $("gestao").dataset.t=abaG;$("gestao").innerHTML=TELAS[abaG]()}
 function render(){$("mesNome").textContent=MESES[idx(mesG)%12]+" "+mesG.slice(0,4);
-  $("barraMes").hidden=!["home","vendas","lucros","gastos","fechamento","vendidos"].includes(abaG);$("quem").textContent=eu?"👤 "+eu:"Entrar";
+  $("barraMes").hidden=!["home","vendas","lucros","gastos","fechamento","vendidos","origem"].includes(abaG);$("quem").textContent=eu?"👤 "+eu:"Entrar";
   renderG();marcaMenu()}
 
 /* gravação: tudo vai em lote, conferido pelo Google antes de salvar */
@@ -853,7 +893,7 @@ $("telaCupom").onsubmit=e=>{e.preventDefault();if(ocupado)return;
     porConta[id]=cent((porConta[id]||0)+(cartao&&liq?liq*valor/m.base:valor));try{localStorage.setItem("mf-conta-"+forma,id)}catch(_){}}
   const trocaNome=[v("cTroca"),v("cTrocaGb"),v("cTrocaCor")].filter(Boolean).join(" ")+(v("cTrocaImei")?", IMEI "+v("cTrocaImei"):"");
   const trocaNova=r.trocaValor?{modelo:v("cTroca"),gb:v("cTrocaGb"),cor:v("cTrocaCor"),imei:v("cTrocaImei"),obs:"troca de "+(v("cNome")||"Consumidor")}:null;
-  const c={id:novoId(),por:eu,taxa,caixa:Object.entries(porConta),trocaNova,data:$("cData").value,cliente:v("cNome")||"Consumidor",cpf:v("cCpf"),fone:v("cFone"),end:v("cEnd"),itens:ci.map(i=>({...i})),desc:r.desc,trocaValor:r.trocaValor,troca:trocaNome,pag:v("cPag"),pagObs:v("cPagObs"),garantia:v("cGar"),entrada:r.entrada,entradaForma:v("cEntF"),parcelas:v("cPag")=="Cartão de crédito"?+$("cParc").value:0,parcelaValor:v("cPag")=="Cartão de crédito"?num($("cParcV").value):0,obs:v("cObs"),loja:dadosLoja()};
+  const c={id:novoId(),por:eu,taxa,caixa:Object.entries(porConta),trocaNova,data:$("cData").value,cliente:v("cNome")||"Consumidor",cpf:v("cCpf"),fone:v("cFone"),end:v("cEnd"),itens:ci.map(i=>({...i})),desc:r.desc,trocaValor:r.trocaValor,troca:trocaNome,pag:v("cPag"),pagObs:v("cPagObs"),garantia:v("cGar"),origem:v("cOrig"),entrada:r.entrada,entradaForma:v("cEntF"),parcelas:v("cPag")=="Cartão de crédito"?+$("cParc").value:0,parcelaValor:v("cPag")=="Cartão de crédito"?num($("cParcV").value):0,obs:v("cObs"),loja:dadosLoja()};
   const usado={};for(const i of c.itens){const a=i.ac&&acs.find(a=>a.id==i.ac);if(a&&a.qtd!=null){i.baixa=Math.max(0,Math.min(i.qtd,a.qtd-(usado[i.ac]||0)));usado[i.ac]=(usado[i.ac]||0)+i.baixa}}
   const ops=salvarCupom(c),depois=()=>{cupomPronto=cupons.find(x=>x.id==c.id);abaG="pronto";render();scrollTo(0,0)};
   lote(ops,"Venda salva",depois,c.id).then(f=>{if(!f&&refazer)refazer.cupom=true})};
@@ -988,8 +1028,8 @@ document.querySelectorAll("[data-nav]").forEach(b=>b.onclick=()=>irTela(b.datase
 
 /* menu do computador, F1 a F9 */
 const MENU=[["F9","🏠","Início","home"],
-  ["F1","🧾","Gerar venda","cupom","Vendas"],["F4","🛍️","Vendas do mês","vendas"],["","🗂️","Cupons emitidos","cupons"],["","📝","Orçamentos","orcamentos"],["","👥","Clientes","clientes"],["","🏆","Mais vendidos","vendidos"],
-  ["F3","📦","Estoque","estoque","Estoque"],["F2","➕","Comprei um iPhone",()=>{irTela("iphones");abrirAp()}],["F7","🚚","Fornecedores","forn"],["","🛒","Vou comprar","compras"],
+  ["F1","🧾","Gerar venda","cupom","Vendas"],["F4","🛍️","Vendas do mês","vendas"],["","🗂️","Cupons emitidos","cupons"],["","📝","Orçamentos","orcamentos"],["","👥","Clientes","clientes"],["","🏆","Mais vendidos","vendidos"],["","🧭","Origem dos clientes","origem"],
+  ["F3","📦","Estoque","estoque","Estoque"],["F2","➕","Comprei um iPhone",()=>{irTela("iphones");abrirAp()}],["F7","🚚","Fornecedores","forn"],["","🔒","Reservas","reservas"],["","🛒","Vou comprar","compras"],
   ["F5","💰","Caixa","caixa","Financeiro"],["F8","💳","Gastos e dívidas","gastos"],["F6","📈","Lucros","lucros"],["","🏦","Valor da empresa","valor"],["","📥","A receber","receber"],["","📊","Fechamento","fechamento"],["","🧮","Calculadora","calc"],
   ["","🏪","Dados da loja","loja","Loja"]];
 MENU.forEach(([k,i,n,f,grupo])=>{if(grupo){const t=document.createElement("small");t.textContent=grupo;$("atalhos").append(t)}const b=document.createElement("button");b.type="button";b.innerHTML=`<i>${i}</i><span>${n}</span>${k?`<kbd>${k}</kbd>`:""}`;b.onclick=()=>typeof f=="string"?irTela(f):f();$("atalhos").append(b)});

@@ -312,6 +312,9 @@ main{padding:22px 32px}
   <label for="lSenha">Senha da loja</label><input id="lSenha" type="password" minlength="6" required>
   <div class="acoes"><button class="ok">Entrar</button></div>
 </form></div>
+<div class="fundo" id="ftrava" hidden><div class="folha"><h3>Aparelho não autorizado</h3>
+  <p>O sistema da loja só abre em aparelhos liberados. Se este deve entrar, peça a liberação e toque no botão.</p>
+  <div class="acoes"><button type="button" class="ok" id="bAutorizar">Autorizar este aparelho</button></div></div></div>
 <div id="toast" hidden></div>
 <script>
 const $=i=>document.getElementById(i);
@@ -853,7 +856,7 @@ const novoId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const reg=(cartao,d,valor,mes)=>({desc:JSON.stringify(d),valor:valor||0,cartao,pessoa:eu,cat:"Outros",mes:(mes||dia()).slice(0,7),fixa:false,pAtual:1,pTotal:1});
 const semId=o=>{const{id,...d}=o;return d};
 const mover=(conta,delta)=>conta&&conta!="nao"&&delta?[{op:"soma",id:conta,campo:"saldo",delta:cent(delta),data:dia()}]:[];
-const ERROS={repetido:"Isso já foi feito em outro aparelho.",vendido:"Esse aparelho já foi vendido em outro aparelho.",sumiu:"Esse item foi apagado em outro aparelho.",senha:"Senha errada.",preparar:"Falta rodar a função preparar no script."};
+const ERROS={repetido:"Isso já foi feito em outro aparelho.",vendido:"Esse aparelho já foi vendido em outro aparelho.",sumiu:"Esse item foi apagado em outro aparelho.",senha:"Senha errada.",preparar:"Falta rodar a função preparar no script.",aparelho:"Este aparelho não está autorizado."};
 let ocupado=false,refazer=null;
 async function lote(ops,msg,depois,id){
   if(ocupado){aviso("Ainda salvando. Tente em instantes.");return false}
@@ -1044,8 +1047,18 @@ document.addEventListener("keydown",e=>{if(e.ctrlKey||e.altKey||e.metaKey||e.shi
 /* conexão */
 const K="tech-imports-loja";
 let cfg=null;try{cfg=JSON.parse(localStorage.getItem(K))}catch(_){}
+/* trava por aparelho */
+function chaveAp(){const K2="tech-imports-aparelho";let k=window.__ap;try{k=k||localStorage.getItem(K2)}catch(_){}
+  if(!k){k=[...crypto.getRandomValues(new Uint8Array(24))].map(x=>x.toString(16).padStart(2,"0")).join("")}
+  window.__ap=k;try{localStorage.setItem(K2,k)}catch(_){}return k}
+const tipoAp=()=>/iPhone/.test(navigator.userAgent)?"iPhone":/iPad/.test(navigator.userAgent)?"iPad":/Android/.test(navigator.userAgent)?"Android":/Windows/.test(navigator.userAgent)?"PC Windows":/Mac/.test(navigator.userAgent)?"Mac":"Computador";
+function travado(){$("fl").hidden=true;$("ftrava").hidden=false}
+$("bAutorizar").onclick=async()=>{const b=$("bAutorizar");b.disabled=true;
+  try{const j=await api(cfg,"autorizar",{nome:tipoAp()+" de "+cfg.nome});$("ftrava").hidden=true;aplicar(j);aviso("Aparelho autorizado")}
+  catch(e){aviso(e.message=="aparelho"?"Sem vaga aberta. Peça a liberação primeiro.":e.message=="senha"?"Senha errada.":"Sem conexão com o Google.")}
+  b.disabled=false};
 async function api(c,acao,extra){
-  const r=await fetch(c.url,{method:"POST",body:JSON.stringify({senha:c.senha,acao,...extra})});
+  const r=await fetch(c.url,{method:"POST",body:JSON.stringify({senha:c.senha,ap:chaveAp(),acao,...extra})});
   const j=await r.json();if(!j.ok)throw new Error(j.erro||"erro");return j}
 function aplicar(j){gastos=[];pagos={};aps=[];forns=[];caixas=[];cupons=[];loja={};acs=[];orcs=[];recs=[];compras=[];
   const onde={"@EMP":aps,"@FORN":forns,"@CAIXA":caixas,"@CUPOM":cupons,"@ACES":acs,"@ORC":orcs,"@REC":recs,"@COMPRA":compras};
@@ -1054,11 +1067,11 @@ function aplicar(j){gastos=[];pagos={};aps=[];forns=[];caixas=[];cupons=[];loja=
       if(x.cartao=="@LOJA")loja=d;else if(x.cartao=="@PAGO")pagos[x.id]=d;else onde[x.cartao]?.push(d)}
     else gastos.push({...x,onde:x.cartao.replace(/\|PJ$/,"")})}
   ok.g=true;db=true;render()}
-async function carregar(){if(!cfg||ocupado)return;try{aplicar(await api(cfg,"ler"))}catch(e){aviso(e.message=="senha"?"Senha errada.":"Sem conexão com o Google. Tente de novo.");if(e.message=="senha")$("fl").hidden=false}}
+async function carregar(){if(!cfg||ocupado)return;try{aplicar(await api(cfg,"ler"))}catch(e){if(e.message=="aparelho")return travado();aviso(e.message=="senha"?"Senha errada.":"Sem conexão com o Google. Tente de novo.");if(e.message=="senha")$("fl").hidden=false}}
 $("formL").onsubmit=async e=>{e.preventDefault();const c={url:$("lUrl").value.trim(),senha:$("lSenha").value,nome:$("lNomeU").value};
   if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(c.url))return aviso("O link precisa ser do script.google.com e terminar em /exec");
   try{const j=await api(c,"ler");cfg=c;eu=c.nome;try{localStorage.setItem(K,JSON.stringify(c))}catch(_){}$("fl").hidden=true;aplicar(j)}
-  catch(e){aviso(ERROS[e.message]||"Não consegui conectar. Confira o link.")}};
+  catch(e){if(e.message=="aparelho"){cfg=c;eu=c.nome;try{localStorage.setItem(K,JSON.stringify(c))}catch(_){}return travado()}aviso(ERROS[e.message]||"Não consegui conectar. Confira o link.")}};
 const hoje=new Date();mesG=ym(hoje.getFullYear()*12+hoje.getMonth());
 eu=cfg?.nome||"";render();
 if(cfg)carregar();else $("fl").hidden=false;

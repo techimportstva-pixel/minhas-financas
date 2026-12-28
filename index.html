@@ -160,8 +160,10 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)
         <label></label><button type="button" class="acaoG sec" id="cAvulso" style="border:1px dashed var(--mut);margin:0">＋ Acessório ou outro item</button></div>
       <div class="bloco"><label for="cDesc">Desconto</label><input id="cDesc" inputmode="decimal" placeholder="0,00">
         <h4>Aparelho recebido na troca</h4>
-        <label for="cTroca">Modelo e IMEI</label><input id="cTroca" placeholder="iPhone 12 128GB preto, IMEI…">
-        <label for="cTrocaV">Valor dado no aparelho</label><input id="cTrocaV" inputmode="decimal" placeholder="0,00">
+        <label for="cTroca">Modelo</label><input id="cTroca" placeholder="iPhone 12">
+        <div class="duo"><div><label for="cTrocaGb">Memória</label><input id="cTrocaGb" placeholder="128GB"></div><div><label for="cTrocaCor">Cor</label><input id="cTrocaCor" placeholder="Preto"></div></div>
+        <label for="cTrocaImei">IMEI (opcional)</label><input id="cTrocaImei" inputmode="numeric">
+        <label for="cTrocaV">Valor dado no aparelho (entra no estoque com esse custo)</label><input id="cTrocaV" inputmode="decimal" placeholder="0,00">
         <h4>Entrada</h4>
         <div class="duo"><div><label for="cEnt">Valor da entrada</label><input id="cEnt" inputmode="decimal" placeholder="0,00"></div><div><label for="cEntF">Entrada paga em</label><select id="cEntF"><option>Pix</option><option>Dinheiro</option><option>Cartão de débito</option></select></div></div>
         <h4>Restante</h4>
@@ -170,6 +172,13 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)
         <label for="cPagObs">Observação do pagamento (opcional)</label><input id="cPagObs">
         <label for="cGar">Garantia</label><select id="cGar"><option>3 meses</option><option>5 meses</option></select>
         <label for="cObs">Observações</label><textarea id="cObs" rows="2"></textarea></div>
+      <div class="bloco" id="cMaq" hidden><h4>Maquininha (não sai no cupom)</h4>
+        <label for="cBand">Bandeira</label><select id="cBand"><option value="V">Visa / Master</option><option value="E">Elo / outras</option></select>
+        <label for="cLiq">Líquido que caiu (veja na foto da maquininha)</label><input id="cLiq" inputmode="decimal">
+        <label id="cTaxaT"></label></div>
+      <div class="bloco" id="cCaixa"><h4>Onde o dinheiro caiu (não sai no cupom)</h4>
+        <div id="boxC1"><label for="cConta1" id="rotC1">Entrada</label><select id="cConta1"></select></div>
+        <div id="boxC2"><label for="cConta2" id="rotC2">Restante</label><select id="cConta2"></select></div></div>
       <div class="total"><span>Total da venda</span><b id="cTotal">R$ 0,00</b></div>
       <div class="total"><span id="cRestoT">Restante</span><b id="cResto">R$ 0,00</b></div>
       <button class="acaoG" id="cGerar">Gerar PDF</button>
@@ -387,11 +396,11 @@ const lucro=a=>a.venda-a.custo-(a.gasto||0);
 const linha=(a,sub,val)=>`<button class="it" data-a="${esc(a.id)}"><i>📱</i><span>${esc(titulo(a))}<small>${esc(sub)}</small></span><em>${val?fmt(val):"informar custo"}</em></button>`;
 const lista=(h,vazio)=>`<div class="lista">${h||`<div class="vazio">${vazio}</div>`}</div>`;
 function gastosDoMes(m){const c=conta,v=mes;conta="PJ";mes=m;const r=doMes();conta=c;mes=v;return r}
-const TITULOS={home:"Gestão da Empresa",valor:"Valor da empresa",estoque:"Estoque",iphones:"iPhones",acess:"Acessórios",grupo:"Acessórios",aparelho:"Aparelho",caixa:"Dinheiro da empresa",vendas:"Vendas",lucros:"Lucros e gastos",forn:"Fornecedores",fornd:"Fornecedor",cupons:"Cupons de venda",cupom:"Novo cupom",pronto:"Cupom gerado",loja:"Dados da loja"};
+const TITULOS={calc:"Calculadora",home:"Gestão da Empresa",valor:"Valor da empresa",estoque:"Estoque",iphones:"iPhones",acess:"Acessórios",grupo:"Acessórios",aparelho:"Aparelho",caixa:"Dinheiro da empresa",vendas:"Vendas",lucros:"Lucros e gastos",forn:"Fornecedores",fornd:"Fornecedor",cupons:"Cupons de venda",cupom:"Novo cupom",pronto:"Cupom gerado",loja:"Dados da loja"};
 const LOJA0={nome:"Tech Imports",cnpj:"",end:"Taiúva - SP",zap:"(16) 99382-5107",insta:"@tech_importstva"};
 const dadosLoja=()=>({...LOJA0,...loja});
-function ir(t,id){pilha.push({t:abaG,id:sel,y:scrollY});abaG=t;sel=id||null;render();scrollTo(0,0)}
-function voltarG(){const a=pilha.pop()||{t:"home"};abaG=a.t;sel=a.id||null;render();scrollTo(0,a.y||0)}
+function ir(t,id){document.activeElement?.blur();pilha.push({t:abaG,id:sel,y:scrollY});abaG=t;sel=id||null;render();scrollTo(0,0)}
+function voltarG(){document.activeElement?.blur();const a=pilha.pop()||{t:"home"};abaG=a.t;sel=a.id||null;render();scrollTo(0,a.y||0)}
 const kpi=(rot,val,extra,tela,ico)=>`<${tela?"button":"div"} class="kpi"${tela?` data-ir="${tela}"`:""}>${ico?`<i>${ico}</i>`:""}<small>${rot}</small><b>${val}</b>${extra?`<small>${extra}</small>`:""}</${tela?"button":"div"}>`;
 const emEstoque=()=>aps.filter(a=>!a.venda).sort((a,b)=>titulo(a).localeCompare(titulo(b),"pt-BR",{numeric:true}));
 const GRUPOS={"Capas":["📱","Capa"],"Películas":["🛡️","Película"],"Cabos":["🔌","Cabo"],"Fontes":["⚡","Fonte"],"Outros":["🎧",""]};
@@ -409,7 +418,7 @@ const fator=c=>{const b=bruto(c);return b?(b-(c.desc||0))/b:1};
 const totalC=c=>Math.max(0,Math.round((bruto(c)-(c.desc||0)-(c.trocaValor||0))*100)/100);
 function vendasDoMes(){
   const v=aps.filter(a=>a.venda&&(a.vendidoEm||"").startsWith(mesG)).map(a=>({ap:a.id,nome:titulo(a),data:a.vendidoEm,cliente:a.cliente,valor:a.venda,custo:a.custo,gasto:a.gasto||0,qtd:1}));
-  for(const c of cupons)if((c.data||"").startsWith(mesG))for(const i of c.itens)if(!i.ap)v.push({cupom:c.id,nome:i.desc,data:c.data,cliente:c.cliente,valor:Math.round(i.qtd*i.valor*fator(c)*100)/100,custo:i.custo?i.qtd*i.custo:null,gasto:0,qtd:i.qtd});
+  for(const c of cupons)if((c.data||"").startsWith(mesG))for(const i of c.itens)if(!i.ap)v.push({cupom:c.id,nome:i.desc,data:c.data,cliente:c.cliente,valor:Math.round(i.qtd*i.valor*fator(c)*100)/100,custo:i.custo?i.qtd*i.custo:null,gasto:cotaTaxa(c,i),qtd:i.qtd});
   return v.sort((a,b)=>b.data.localeCompare(a.data))}
 const lucroV=v=>v.custo==null?0:v.valor-v.custo-v.gasto;
 function cartaoAp(a){const l=a.preco?a.preco-a.custo:null;
@@ -422,7 +431,7 @@ function listaEstoque(){
 const TELAS={
   home(){const est=emEstoque(),din=tot(caixas,c=>c.saldo),ac=somaAc(acs),ce=tot(est,a=>a.custo)+ac.c,v=vendasDoMes();
     return `<button class="vbox" data-ir="valor"><small>Valor da empresa hoje</small><b>${fmt(ce+din)}</b><small>Estoque no custo ${fmt(ce)} + dinheiro ${fmt(din)}</small><small>Toque para ver onde o dinheiro vai chegar ›</small></button>
-    <button class="acaoG" data-acao="cupom">🧾 Gerar cupom de venda</button><button class="acaoG sec" data-novo="ap">＋ Comprei um iPhone</button>
+    <button class="acaoG" data-acao="cupom">🧾 Gerar cupom de venda</button><button class="acaoG sec" data-novo="ap">＋ Comprei um iPhone</button><button class="acaoG sec" data-ir="calc">🧮 Calculadora da maquininha</button>
     <div class="kpis">${kpi("Estoque",est.length+(est.length==1?" iPhone":" iPhones"),ac.u+" acessórios","estoque","📦")}${kpi("Dinheiro",fmt(din),"Pix e espécie","caixa","💰")}${kpi("Vendas do mês",fmt(tot(v,x=>x.valor)),tot(v,x=>x.qtd)+" itens","vendas","🛍️")}${kpi("Lucro das vendas",fmt(tot(v,lucroV)),MESES[idx(mesG)%12],"lucros","📈")}${kpi("Fornecedores",forns.length,"","forn","🚚")}${kpi("Cupons",cupons.length,"emitidos","cupons","🧾")}</div>`},
   valor(){const est=emEstoque(),din=tot(caixas,c=>c.saldo),ac=somaAc(acs),ce=tot(est,a=>a.custo),com=est.filter(a=>a.preco),ve=tot(com,a=>a.preco),sem=est.filter(a=>!a.preco),lp=tot(com,a=>a.preco-a.custo),alvo=din+ve+tot(sem,a=>a.custo)+ac.v;
     return `<div class="vbox"><small>Hoje (estoque no custo + dinheiro)</small><b>${fmt(ce+ac.c+din)}</b></div>
@@ -468,9 +477,14 @@ const TELAS={
     return `<div class="vbox alvo"><small>Cupom nº ${c.num} · ${dBR(c.data)}</small><b>${fmt(vendaC(c))}</b><small>${esc(c.cliente)}</small></div>
     <div class="ficha">${c.itens.map(i=>`<p><span>${i.qtd}x ${esc(i.desc)}</span><b>${fmt(i.qtd*i.valor)}</b></p>`).join("")}</div>
     <button class="acaoG" data-acao="ver">Ver comprovante</button><button class="acaoG sec" data-acao="baixar">Baixar PDF</button><button class="acaoG sec" data-acao="enviar">Enviar para o cliente</button><button class="acaoG sec" data-acao="apagarCupom">Apagar cupom</button>`},
+  calc(){return `<div class="bloco"><label for="kVal">Quanto quero receber</label><input id="kVal" inputmode="decimal" placeholder="0,00" value="${esc(calcV)}"><label for="kBand">Bandeira</label><select id="kBand"><option value="V">Visa / Master</option><option value="E"${calcB=="E"?" selected":""}>Elo / outras</option></select></div><div id="kLista">${listaCalc()}</div>`},
   loja(){const d=dadosLoja(),c=(id,r,k)=>`<label for="${id}">${r}</label><input id="${id}" value="${esc(d[k])}">`;
     return `<div class="bloco">${c("lNome","Nome da loja","nome")}${c("lCnpj","CNPJ","cnpj")}${c("lEnd","Endereço","end")}${c("lZap","WhatsApp","zap")}${c("lInsta","Instagram","insta")}</div><button class="acaoG" data-acao="salvarLoja">Salvar</button>`}
 };
+let calcV="",calcB="V";
+function listaCalc(){const v=num(calcV),t=TAXAS[calcB];if(!v)return lista("","Digite o valor para ver quanto cobrar");
+  const l=(r,total,n)=>`<div class="it"><span>${r}<small>total ${fmt(total)}</small></span><em>${n>1?n+"x de "+fmt(Math.ceil(total/n*100-1e-6)/100):fmt(total)}</em></div>`;
+  return lista(l("Débito",cent(v*t.deb/1000),1)+t.cred.map((f,i)=>l("Crédito "+(i+1)+"x",cent(v*f/1000),i+1)).join(""))}
 function renderG(){
   if(!TELAS[abaG]&&abaG!="cupom")abaG="home";
   $("gTopo").hidden=abaG=="home";$("gTitulo").textContent=abaG=="grupo"?sel:TITULOS[abaG];
@@ -478,6 +492,7 @@ function renderG(){
   if(abaG=="cupom")return;
   if(!ok.g){$("gestao").innerHTML=`<div class="vazio">Carregando…</div>`;return}
   const f=document.activeElement;
+  if(f&&$("gestao").contains(f)&&abaG=="calc")return;
   if(f&&f.tagName=="INPUT"&&$("gestao").contains(f)){if(f.id=="busca")$("listaEst").innerHTML=listaEstoque();if(f.id=="buscaAc")$("listaAc").innerHTML=listaAc();return}
   $("gestao").innerHTML=TELAS[abaG]()}
 
@@ -488,7 +503,7 @@ const itemAp=a=>({ap:a.id,desc:titulo(a)+(a.cond?" ("+a.cond+")":""),qtd:1,valor
 function abrirCupom(apId){if(!ok.g||!db)return aviso("Ainda conectando.");
   const a=aps.find(x=>x.id==apId);
   if(a&&a.cupom){const c=cupons.find(c=>c.id==a.cupom);if(c)return verCupom(c)}
-  $("telaCupom").reset();ci=a?[itemAp(a)]:[];$("cData").value=a?.vendidoEm||dia();$("cNome").value=a?.cliente||"";
+  $("telaCupom").reset();for(const i of["cConta1","cConta2"]){$(i).innerHTML="";delete $(i).dataset.forma}ci=a?[itemAp(a)]:[];$("cData").value=a?.vendidoEm||dia();$("cNome").value=a?.cliente||"";
   itensCupom();ir("cupom")}
 function itensCupom(){
   const livres=emEstoque().filter(a=>!ci.some(i=>i.ap==a.id));
@@ -498,15 +513,40 @@ function itensCupom(){
     <label>IMEI / nº de série</label><input data-k="serie" value="${esc(i.serie||"")}">
     ${i.ap?"":`<label>Seu custo (não sai no cupom)</label><input data-k="custo" inputmode="decimal" placeholder="opcional" value="${txtV(i.custo)}">`}
     <button type="button" class="x" data-tirar="${n}">Remover item</button></div>`).join("");
+  contasCupom();
   $("cAcess").innerHTML=`<option value="">${acs.length?"Escolher…":"Nenhum acessório cadastrado"}</option>`+Object.keys(GRUPOS).map(n=>{const l=doGrupo(n).filter(a=>a.qtd!==0);return l.length?`<optgroup label="${n}">`+l.map(a=>`<option value="${esc(a.id)}">${esc(nomeAc(a)+(a.qtd==null?"":" ("+a.qtd+" un)"))}</option>`).join("")+`</optgroup>`:""}).join("");
   somaCupom()}
+/* total cobrado para receber R$ 1.000 líquidos (tabela da maquininha, 12/11/2026) */
+const TAXAS={V:{deb:1025.54,cred:[1047.01,1056.30,1063.60,1070.89,1078.28,1085.66,1095.41,1102.90,1110.37,1117.94,1125.49,1133.14,1151.28,1159.15,1167.00,1174.95,1182.87,1190.90]},
+  E:{deb:1031.99,cred:[1054.74,1068.03,1075.50,1082.95,1090.51,1098.06,1115.32,1123.09,1130.84,1138.69,1146.53,1154.47,1162.39,1170.41,1178.41,1186.52,1194.60,1202.79]}};
+const cent=v=>Math.round(v*100)/100;
+function maquininha(c){const t=TAXAS[$("cBand").value],resto=restoC(c),n=+$("cParc").value,pag=$("cPag").value,pv=num($("cParcV").value);
+  let base=0,passou=0,est=0;
+  const soma=(valor,cobrado,fator)=>{base+=valor;passou+=cobrado;est+=cobrado*1000/fator};
+  if(c.entrada&&$("cEntF").value=="Cartão de débito")soma(c.entrada,c.entrada,t.deb);
+  if(resto&&pag=="Cartão de débito")soma(resto,resto,t.deb);
+  if(resto&&pag=="Cartão de crédito")soma(resto,pv?cent(pv*n):resto,t.cred[n-1]);
+  return{base:cent(base),passou:cent(passou),est:cent(est)}}
 const rascunho=()=>({itens:ci,desc:num($("cDesc").value),trocaValor:num($("cTrocaV").value),entrada:num($("cEnt").value)});
 const vendaC=c=>Math.max(0,Math.round((bruto(c)-(c.desc||0))*100)/100);
 const restoC=c=>Math.max(0,Math.round((totalC(c)-(c.entrada||0))*100)/100);
 $("cParc").innerHTML=Array.from({length:18},(_,n)=>`<option value="${n+1}">${n+1}x</option>`).join("");
 function somaCupom(){const r=rascunho(),resto=restoC(r),cred=$("cPag").value=="Cartão de crédito",n=+$("cParc").value;
   $("cTotal").textContent=fmt(vendaC(r));$("cResto").textContent=fmt(resto);$("cRestoT").textContent="Restante no "+($("cPag").value.startsWith("Cartão")?"cartão":$("cPag").value);
-  $("cCartao").hidden=!cred;$("cParcV").placeholder=resto?txtV(Math.round(resto/n*100)/100)+" sem juros":"com juros, se houver"}
+  $("cCartao").hidden=!cred;$("cParcV").placeholder=resto?txtV(Math.round(resto/n*100)/100)+" sem juros":"com juros, se houver";
+  const m=maquininha(r),liq=num($("cLiq").value),ja=jaVendido();$("cMaq").hidden=!m.base;
+  $("cLiq").placeholder=ja?"em branco: não lança taxa":"≈ "+txtV(m.est)+" pela tabela";
+  $("cTaxaT").textContent=m.base&&(liq||!ja)?"Passou "+fmt(m.passou)+" · taxa "+fmt(cent(m.passou-(liq||m.est)))+(liq?"":" (estimada)"):ja?"Esta venda já estava marcada como vendida.":"";
+  const q=[["cConta1","boxC1","rotC1",r.entrada,$("cEntF").value,"Entrada"],["cConta2","boxC2","rotC2",resto,$("cPag").value,"Restante"]];
+  for(const[id,box,rot,v,forma,nome]of q){const e=$(id);$(box).hidden=!v;$(rot).textContent=nome+" em "+forma;
+    if(e.dataset.forma!=forma||e.dataset.ja!=String(ja)){e.dataset.forma=forma;e.dataset.ja=ja;
+      let salvo="";try{salvo=localStorage.getItem("mf-conta-"+forma)}catch(_){}
+      const din=forma=="Dinheiro"&&caixas.find(c=>/esp[eé]cie|dinheiro/i.test(c.nome));
+      e.value=ja?"nao":caixas.some(c=>c.id==salvo)?salvo:din?din.id:""}}
+  $("cCaixa").hidden=!r.entrada&&!resto}
+const jaVendido=()=>ci.some(i=>i.ap&&aps.some(a=>a.id==i.ap&&a.venda&&!a.cupom));
+function contasCupom(){const o=`<option value="">Escolher conta…</option>`+caixas.map(c=>`<option value="${esc(c.id)}">${esc(c.nome)}</option>`).join("")+`<option value="nao">Não somar no caixa</option>`;
+  for(const id of["cConta1","cConta2"]){const e=$(id),v=e.value;if(e.innerHTML!=o){e.innerHTML=o;e.value=v}}}
 function verCupom(c){cupomPronto=c;ir("pronto")}
 
 const limpo=s=>String(s??"").replace(/[^\x20-\x7E\xA0-\xFF\n]/g,"").trim();
@@ -579,14 +619,19 @@ async function enviarPDF(c){if(semPDF())return;
   baixarPDF(c)}
 const linhaAc=a=>{const{id,...d}=a;return{desc:JSON.stringify(d),valor:d.custo||0,cartao:"@ACES",pessoa:"Bruno",cat:"Outros",mes:dia().slice(0,7),fixa:false,pAtual:1,pTotal:1}};
 const registro=(cartao,d,valor)=>{const{id,...r}=d;return{desc:JSON.stringify(r),valor,cartao,pessoa:"Bruno",cat:"Outros",mes:(d.data||dia()).slice(0,7),fixa:false,pAtual:1,pTotal:1}};
+const linhaCx=a=>{const{id,...d}=a;return{desc:JSON.stringify(d),valor:d.saldo||0,cartao:"@CAIXA",pessoa:"Bruno",cat:"Outros",mes:dia().slice(0,7),fixa:false,pAtual:1,pTotal:1}};
 const linhaAp=a=>{const{id,...d}=a;return{desc:JSON.stringify(d),valor:d.custo||0,cartao:"@EMP",pessoa:"Bruno",cat:"Outros",mes:(d.compra||dia()).slice(0,7),fixa:false,pAtual:1,pTotal:1}};
 let gravandoCupom=false;
+const cotaTaxa=(c,i)=>{const b=bruto(c);return b?cent((c.taxa||0)*i.qtd*i.valor/b):0};
 async function salvarCupom(c){
-  const vendidos=c.itens.filter(i=>i.ap).map(i=>{const a=aps.find(a=>a.id==i.ap);return a&&{...a,venda:Math.round(i.qtd*i.valor*fator(c)*100)/100,vendidoEm:a.vendidoEm||c.data,cliente:c.cliente,cupom:c.id,peloCupom:a.cupom==c.id?a.peloCupom:!a.venda}}).filter(Boolean);
+  const vendidos=c.itens.filter(i=>i.ap).map(i=>{const a=aps.find(a=>a.id==i.ap);if(!a)return;const cota=cotaTaxa(c,i);return{...a,venda:Math.round(i.qtd*i.valor*fator(c)*100)/100,vendidoEm:a.vendidoEm||c.data,cliente:c.cliente,cupom:c.id,peloCupom:a.cupom==c.id?a.peloCupom:!a.venda,gasto:cent((a.gasto||0)-(a.taxaCupom||0)+cota),taxaCupom:cota}}).filter(Boolean);
   c.feito=c.feito||{};const aces=Object.entries(porAc(c.itens)).filter(([id])=>!c.feito[id]).map(([id,n])=>{const a=acs.find(a=>a.id==id);return a&&a.qtd!=null&&{...a,qtd:Math.max(0,a.qtd-n)}}).filter(Boolean);
   try{await db.doc("lancamentos/"+c.id).set(registro("@CUPOM",c,totalC(c)));
     for(const a of vendidos)await db.doc("lancamentos/"+a.id).set(linhaAp(a));
-    for(const a of aces){await db.doc("lancamentos/"+a.id).set(linhaAc(a));c.feito[a.id]=1}aviso("Cupom salvo")}
+    for(const a of aces){await db.doc("lancamentos/"+a.id).set(linhaAc(a));c.feito[a.id]=1}
+    if(c.trocaNova&&!aps.some(a=>a.id=="tr"+c.id))await db.doc("lancamentos/tr"+c.id).set(linhaAp({id:"tr"+c.id,...c.trocaNova,cond:"Seminovo",forn:"",custo:c.trocaValor,compra:c.data,preco:0,troca:c.id}));
+    for(const[id,v]of c.caixa||[]){const x=caixas.find(x=>x.id==id);if(x&&!(x.vendas||[]).includes(c.id))await db.doc("lancamentos/"+id).set(linhaCx({...x,saldo:cent(x.saldo+v),data:dia(),vendas:[...(x.vendas||[]),c.id].slice(-60)}))}
+    aviso("Cupom salvo")}
   catch(_){aviso("O PDF está pronto, mas não salvei no Google. Toque em Enviar para o cliente para tentar de novo.");c.pendente=true}}
 $("telaCupom").onsubmit=e=>{e.preventDefault();if(gravandoCupom)return;
   if(!window.jspdf)return aviso("O gerador de PDF não carregou. Confira a internet e reabra o app.");
@@ -594,14 +639,27 @@ $("telaCupom").onsubmit=e=>{e.preventDefault();if(gravandoCupom)return;
   if(ci.some(i=>!i.desc.trim()||!(i.valor>0)||!(i.qtd>0)))return aviso("Confira nome, quantidade e valor de cada item.");
   const r=rascunho();if(r.desc+r.trocaValor+r.entrada>bruto(r)+.001)return aviso("Desconto, troca e entrada passam do valor dos itens.");
   const v=i=>$(i).value.trim();
-  const c={id:novoId(),num:cupons.reduce((m,c)=>Math.max(m,c.num||0),0)+1,data:$("cData").value,cliente:v("cNome")||"Consumidor",cpf:v("cCpf"),fone:v("cFone"),end:v("cEnd"),itens:ci.map(i=>({...i})),desc:r.desc,trocaValor:r.trocaValor,troca:v("cTroca"),pag:v("cPag"),pagObs:v("cPagObs"),garantia:v("cGar"),entrada:r.entrada,entradaForma:v("cEntF"),parcelas:v("cPag")=="Cartão de crédito"?+$("cParc").value:0,parcelaValor:v("cPag")=="Cartão de crédito"?num($("cParcV").value):0,obs:v("cObs"),loja:dadosLoja()};
+  if(r.trocaValor&&!v("cTroca"))return aviso("Digite o modelo do aparelho da troca.");
+  if(r.trocaValor&&!v("cData"))return aviso("Informe a data da venda.");
+  const resto=restoC(r),partes=[[r.entrada,v("cConta1"),v("cEntF")],[resto,v("cConta2"),v("cPag")]].filter(p=>p[0]);
+  if(partes.some(p=>!p[1]))return aviso("Escolha onde o dinheiro caiu.");
+  const m=maquininha(r),liq=num(v("cLiq"))||(jaVendido()?0:m.est),taxa=m.base&&liq?cent(m.base-liq):0;
+  if(liq>m.passou+.001&&m.base)return aviso("O líquido não pode ser maior que o valor passado.");
+  const soma={};for(const[valor,id,forma]of partes){if(id=="nao")continue;const cartao=forma.startsWith("Cartão");
+    soma[id]=cent((soma[id]||0)+(cartao&&liq?liq*valor/m.base:valor));try{localStorage.setItem("mf-conta-"+forma,id)}catch(_){}}
+  const trocaNome=[v("cTroca"),v("cTrocaGb"),v("cTrocaCor")].filter(Boolean).join(" ")+(v("cTrocaImei")?", IMEI "+v("cTrocaImei"):"");
+  const trocaNova=r.trocaValor?{modelo:v("cTroca"),gb:v("cTrocaGb"),cor:v("cTrocaCor"),obs:[v("cTrocaImei")&&"IMEI "+v("cTrocaImei"),"troca de "+(v("cNome")||"Consumidor")].filter(Boolean).join(" · ")}:null;
+  const c={id:novoId(),taxa,caixa:Object.entries(soma),trocaNova,num:cupons.reduce((m,c)=>Math.max(m,c.num||0),0)+1,data:$("cData").value,cliente:v("cNome")||"Consumidor",cpf:v("cCpf"),fone:v("cFone"),end:v("cEnd"),itens:ci.map(i=>({...i})),desc:r.desc,trocaValor:r.trocaValor,troca:trocaNome,pag:v("cPag"),pagObs:v("cPagObs"),garantia:v("cGar"),entrada:r.entrada,entradaForma:v("cEntF"),parcelas:v("cPag")=="Cartão de crédito"?+$("cParc").value:0,parcelaValor:v("cPag")=="Cartão de crédito"?num($("cParcV").value):0,obs:v("cObs"),loja:dadosLoja()};
   const usado={};for(const i of c.itens){const a=i.ac&&acs.find(a=>a.id==i.ac);if(a&&a.qtd!=null){i.baixa=Math.max(0,Math.min(i.qtd,a.qtd-(usado[i.ac]||0)));usado[i.ac]=(usado[i.ac]||0)+i.baixa}}
   cupomPronto=c;abaG="pronto";render();scrollTo(0,0);
   gravandoCupom=true;salvarCupom(c).finally(()=>gravandoCupom=false)};
-async function apagarCupom(botao){const c=cupomPronto;if(confirma!=="c"+c.id){confirma="c"+c.id;botao.textContent="Confirmar? Os itens voltam ao estoque";return}
+async function apagarCupom(botao){const c=cupomPronto;if(confirma!=="c"+c.id){confirma="c"+c.id;botao.textContent="Confirmar? Desfaz estoque, troca e caixa";return}
   if(gravandoCupom)return aviso("Ainda salvando. Tente em instantes.");
+  const trocado=aps.find(a=>a.troca==c.id);if(trocado&&trocado.venda)return aviso("O aparelho da troca já foi vendido. Desfaça essa venda antes.");
   const volta=Object.entries(porAc(c.itens)).map(([id,n])=>{const a=acs.find(a=>a.id==id);return a&&a.qtd!=null&&{...a,qtd:a.qtd+n}}).filter(Boolean);
-  try{for(const a of volta)await db.doc("lancamentos/"+a.id).set(linhaAc(a));for(const a of aps.filter(a=>a.cupom==c.id)){const{cupom,peloCupom,...r}=a;if(peloCupom){delete r.venda;delete r.vendidoEm;delete r.cliente;delete r.gasto}await db.doc("lancamentos/"+r.id).set(linhaAp(r))}
+  try{for(const a of volta)await db.doc("lancamentos/"+a.id).set(linhaAc(a));for(const a of aps.filter(a=>a.cupom==c.id)){const{cupom,peloCupom,...r}=a;r.gasto=cent((r.gasto||0)-(r.taxaCupom||0));delete r.taxaCupom;if(peloCupom){delete r.venda;delete r.vendidoEm;delete r.cliente;delete r.gasto}await db.doc("lancamentos/"+r.id).set(linhaAp(r))}
+    if(trocado)await db.doc("lancamentos/"+trocado.id).delete();
+    for(const[id,v]of c.caixa||[]){const x=caixas.find(x=>x.id==id);if(x&&(x.vendas||[]).includes(c.id))await db.doc("lancamentos/"+id).set(linhaCx({...x,saldo:cent(x.saldo-v),data:dia(),vendas:x.vendas.filter(i=>i!=c.id)}))}
     await db.doc("lancamentos/"+c.id).delete();cupomPronto=null;confirma=null;voltarG();aviso("Cupom apagado")}catch(_){aviso("Não consegui apagar.")}}
 const fecharG=()=>{$("fa").hidden=$("fv").hidden=$("ff").hidden=$("fd").hidden=$("fx").hidden=true};
 const novoId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -634,7 +692,7 @@ $("formD").onsubmit=e=>{e.preventDefault();const t=$("dSaldo").value.trim(),sald
 $("apagarD").onclick=()=>apagarEmp(edD.id,$("apagarD"),"Conta apagada");
 $("formF").onsubmit=e=>{e.preventDefault();gravar("@FORN",{...edF,nome:$("fNome").value.trim(),zap:$("fZap").value.trim()})};
 $("desfazer").onclick=()=>{if(confirma!=="v"){confirma="v";$("desfazer").textContent="Confirmar?";return}
-  const{venda,vendidoEm,gasto,cliente,cupom,peloCupom,...a}=edA;gravar("@EMP",a,"Voltou para o estoque")};
+  const{venda,vendidoEm,gasto,taxaCupom,cliente,cupom,peloCupom,...a}=edA;gravar("@EMP",a,"Voltou para o estoque")};
 $("editarAp").onclick=()=>abrirAp(edA);
 $("apagarA").onclick=()=>apagarEmp(edA.id,$("apagarA"),"Apagado");
 $("apagarF").onclick=()=>{if(aps.some(a=>a.forn==edF.id))return aviso("Esse fornecedor tem aparelhos cadastrados.");apagarEmp(edF.id,$("apagarF"),"Apagado")};
@@ -662,7 +720,7 @@ $("gestao").onclick=e=>{const b=e.target.closest("button");if(!b)return;const d=
   else if(d.acao=="apagarCupom")apagarCupom(b);
   else if(d.acao=="salvarLoja"){const v=i=>$(i).value.trim(),n={nome:v("lNome")||LOJA0.nome,cnpj:v("lCnpj"),end:v("lEnd"),zap:v("lZap"),insta:v("lInsta")};
     db.doc("lancamentos/loja").set(registro("@LOJA",n,0)).then(()=>{aviso("Salvo");voltarG()},()=>aviso("Não consegui salvar. Tente de novo."))}};
-$("gestao").oninput=e=>{if(e.target.id=="buscaAc"){buscaAc=e.target.value;$("listaAc").innerHTML=listaAc()}if(e.target.id=="busca"){busca=e.target.value;$("listaEst").innerHTML=listaEstoque()}};
+$("gestao").oninput=e=>{if(e.target.id=="kVal"||e.target.id=="kBand"){calcV=$("kVal").value;calcB=$("kBand").value;$("kLista").innerHTML=listaCalc()}if(e.target.id=="buscaAc"){buscaAc=e.target.value;$("listaAc").innerHTML=listaAc()}if(e.target.id=="busca"){busca=e.target.value;$("listaEst").innerHTML=listaEstoque()}};
 $("cupomV").onclick=()=>{const id=edA.id;fecharG();abrirCupom(id)};
 $("cAvulso").onclick=()=>{ci.push({desc:"",qtd:1,valor:0,serie:""});itensCupom()};
 $("cAcess").onchange=()=>{const a=acs.find(a=>a.id==$("cAcess").value);if(a){const j=ci.find(i=>i.ac==a.id);if(j)j.qtd++;else ci.push(itemAc(a));itensCupom()}};
@@ -670,7 +728,7 @@ $("cEstoque").onchange=()=>{const a=aps.find(a=>a.id==$("cEstoque").value);if(a)
 $("cItens").oninput=e=>{const k=e.target.dataset.k,box=e.target.closest("[data-n]");if(!k||!box)return;const i=ci[box.dataset.n],v=e.target.value;
   i[k]=k=="valor"||k=="custo"?num(v):k=="qtd"?Math.max(0,parseInt(v)||0):v;somaCupom()};
 $("cItens").onclick=e=>{const b=e.target.closest("[data-tirar]");if(b){ci.splice(+b.dataset.tirar,1);itensCupom()}};
-$("cDesc").oninput=$("cTrocaV").oninput=$("cEnt").oninput=$("cPag").onchange=$("cParc").onchange=somaCupom;
+$("cDesc").oninput=$("cTrocaV").oninput=$("cEnt").oninput=$("cParcV").oninput=$("cLiq").oninput=$("cPag").onchange=$("cParc").onchange=$("cEntF").onchange=$("cBand").onchange=somaCupom;
 function aviso(t){const e=$("toast");e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(()=>e.hidden=true,3000)}
 function abrirG(x){if(!db||!ok.g)return aviso("Ainda conectando. Tente em alguns segundos.");
   edG=x||null;armado=null;$("apagarG").textContent="Apagar";$("apagarG").hidden=!x;
@@ -751,6 +809,7 @@ const MENU=[
  ["F5","💰","Dinheiro",()=>irTela("caixa"),()=>naTela("caixa"),dentro,1],
  ["F6","📈","Lucros e gastos",()=>irTela("lucros"),()=>naTela("lucros"),dentro,1],
  ["F7","🚚","Fornecedores",()=>irTela("forn"),()=>naTela("forn")||naTela("fornd"),dentro,1],
+ ["","🧮","Calculadora",()=>irTela("calc"),()=>naTela("calc"),dentro,1],
  ["","🗂️","Cupons emitidos",()=>irTela("cupons"),()=>naTela("cupons")||naTela("loja"),dentro,1]];
 const menu=document.createElement("div");menu.id="atalhos";
 MENU.forEach(([k,i,n,f])=>{const b=document.createElement("button");b.type="button";if(MENU.find(m=>m[2]==n)[6])b.className="sub2";b.innerHTML=`<i>${i}</i><span>${n}</span>${k?`<kbd>${k}</kbd>`:""}`;b.onclick=f;menu.append(b)});
